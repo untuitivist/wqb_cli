@@ -60,7 +60,12 @@ wqb_cli = [
 ]
 
 [tool.setuptools.exclude-package-data]
-wqb_cli = ["resources/api_inventory/_raw/*"]
+wqb_cli = [
+    "resources/api_inventory/_raw/*",
+    "resources/api_inventory/endpoints/*",
+    "resources/api_inventory/reports/*",
+    "resources/docs/commands/TEST_REPORT.md",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

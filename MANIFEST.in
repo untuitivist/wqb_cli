@@ -7,9 +7,12 @@ include docs/assets/wqb_cli_logo.png
 include docs/simulation-recovery.md
 recursive-include resources/api_inventory *.json *.md *.txt *.html
 prune resources/api_inventory/_raw
+prune resources/api_inventory/endpoints
+prune resources/api_inventory/reports
 recursive-include resources/community_api *.json *.md
 recursive-include resources/help_center_api *.json *.md
 recursive-include resources/docs *.md *.json *.sql
+exclude resources/docs/commands/TEST_REPORT.md
 recursive-include workflows *.md
 recursive-exclude local *
 prune local

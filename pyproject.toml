@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wqb-cli"
-version = "0.6.3"
+version = "0.7.0rc1"
 description = "Command-line tools for WorldQuant BRAIN data, simulations and Alpha analysis."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -36,7 +36,7 @@ Repository = "https://github.com/untuitivist/wqb_cli"
 Author = "https://github.com/untuitivist"
 
 [tool.setuptools]
-packages = ["wqb_cli", "wqb_cli.commands", "wqb_cli.core", "wqb_cli.sqlitesimu"]
+packages = ["wqb_cli", "wqb_cli.commands", "wqb_cli.core", "wqb_cli.research", "wqb_cli.sqlitesimu"]
 include-package-data = false
 
 [tool.setuptools.package-dir]

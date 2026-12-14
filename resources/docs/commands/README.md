@@ -27,6 +27,8 @@ wqb simu create --input close.json --dry-run
 
 - `auth/login`
 - `auth/status`
+- `agent` (plans, checkpoints, model routes and evidence)
+- `alpha/os-sync` (local ACTIVE Alpha sync and quarterly field usage)
 - `alpha/get`
 - `alpha/check`
 - `alpha/recordsets`

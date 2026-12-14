@@ -1,15 +1,15 @@
 # Direct Argument Example
 
-Real command:
+Command
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe alpha get YPNOpk3W --output "wqb_cli\\docs\\commands\alpha\get\outputs\alpha_get_output.json"
+wqb alpha get YPNOpk3W --output alpha_get_output.json
 ```
 
-Real output:
+Saved example
 
 ```text
-wqb_cli/docs/commands/alpha/get/outputs/alpha_get_output.json
+resources/docs/commands/alpha/get/outputs/alpha_get_output.json
 ```
 
 Observed result:

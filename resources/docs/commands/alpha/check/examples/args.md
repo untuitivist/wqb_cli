@@ -1,15 +1,15 @@
 # Direct Argument Example
 
-Real command:
+Command
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe alpha check YPNOpk3W --max-wait-seconds 900 --output <output.json>
+wqb alpha check YPNOpk3W --max-wait-seconds 900 --output check.json
 ```
 
 Real full-check output:
 
 ```text
-wqb_cli/docs/commands/alpha/check/outputs/alpha_check_output.json
+resources/docs/commands/alpha/check/outputs/alpha_check_output.json
 ```
 
 Observed full-check result:

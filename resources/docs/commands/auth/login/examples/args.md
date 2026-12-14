@@ -1,5 +1,9 @@
-# Direct Argument Example
+# Sign in with a system keyring
 
-For login, direct argument mode is intentionally avoided because credentials must come from `.env` and request options are clearer through an input file.
+Replace both email addresses with your BRAIN login. Enter the password at the prompt.
 
-Use the IO example for the real command.
+```powershell
+wqb config set auth.email you@example.com
+python -m keyring set wqb-cli you@example.com
+wqb auth login
+```

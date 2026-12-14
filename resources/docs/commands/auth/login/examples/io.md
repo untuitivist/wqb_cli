@@ -1,21 +1,21 @@
 # File IO Example
 
-Real command:
+Command
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe api call POST /authentication --env-auth --input "wqb_cli\\docs\\commands\auth\login\fixtures\login_input.json" --output "wqb_cli\\docs\\commands\auth\login\outputs\login_output.json"
+wqb api call POST /authentication --env-auth --input "resources/docs/commands/auth/login/fixtures/login_input.json" --output login_output.json
 ```
 
-Real input:
+Input file
 
 ```text
-wqb_cli/docs/commands/auth/login/fixtures/login_input.json
+resources/docs/commands/auth/login/fixtures/login_input.json
 ```
 
-Real output:
+Saved example
 
 ```text
-wqb_cli/docs/commands/auth/login/outputs/login_output.json
+resources/docs/commands/auth/login/outputs/login_output.json
 ```
 
 Observed result:

@@ -1,17 +1,21 @@
 # auth login
 
-Authenticate against BRAIN and persist cookies for later CLI calls.
-
-Command:
+Replace both email addresses with your BRAIN login. The keyring prompt keeps the password out of your shell history.
 
 ```powershell
-wqb api call POST /authentication --env-auth --input <input.json> --output <output.json>
+wqb config set auth.email you@example.com
+python -m keyring set wqb-cli you@example.com
+wqb auth login
+wqb auth status
 ```
 
-Use `--env-auth` so credentials are read from `wqb_cli/local/.env`.
-The input file should contain only non-secret request fields such as `expiry`.
+The CLI saves session cookies under `local/auth/` in the installed package. To use a `.env` file, put `WQB_EMAIL` and `WQB_PASSWORD` in `local/.env`. A matching keyring password takes precedence. Find the path with
 
-Input schema used in examples:
+```powershell
+python -I -c "from wqb_cli.core.paths import DEFAULT_ENV_PATH; print(DEFAULT_ENV_PATH)"
+```
+
+For the raw API, use `wqb api call POST /authentication --env-auth --input login.json`. The request file only needs the expiry.
 
 ```json
 {
@@ -21,7 +25,7 @@ Input schema used in examples:
 }
 ```
 
-Success criteria:
+Successful login
 
 - `response.status_code = 201`
 - `response.body.user.id` exists

@@ -1,15 +1,15 @@
 # Direct Argument Example
 
-Real command:
+Command
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe search "margin turnover alpha" --output "wqb_cli\\docs\\commands\search\query\outputs\search_command_output.json"
+wqb search "margin turnover alpha" --output search_command_output.json
 ```
 
-Real output:
+Saved example
 
 ```text
-wqb_cli/docs/commands/search/query/outputs/search_command_output.json
+resources/docs/commands/search/query/outputs/search_command_output.json
 ```
 
 Observed result:

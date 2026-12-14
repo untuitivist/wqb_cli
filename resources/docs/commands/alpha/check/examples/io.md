@@ -1,26 +1,26 @@
 # File IO Example
 
-Real command:
+Command
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe api call GET "/alphas/{alpha_id}/check" --input "wqb_cli\\docs\\commands\alpha\check\fixtures\alpha_check_input.json" --output "wqb_cli\\docs\\commands\alpha\check\outputs\alpha_check_retry_after_output.json"
+wqb api call GET "/alphas/{alpha_id}/check" --input "resources/docs/commands/alpha/check/fixtures/alpha_check_input.json" --output alpha_check_retry_after_output.json
 ```
 
 Retry command:
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe api call GET "/alphas/{alpha_id}/check" --input "wqb_cli\\docs\\commands\alpha\check\fixtures\alpha_check_input.json" --output "wqb_cli\\docs\\commands\alpha\check\outputs\alpha_check_output.json"
+wqb api call GET "/alphas/{alpha_id}/check" --input "resources/docs/commands/alpha/check/fixtures/alpha_check_input.json" --output alpha_check_output.json
 ```
 
-Real input:
+Input file
 
 ```text
-wqb_cli/docs/commands/alpha/check/fixtures/alpha_check_input.json
+resources/docs/commands/alpha/check/fixtures/alpha_check_input.json
 ```
 
-Real outputs:
+Saved examples
 
 ```text
-wqb_cli/docs/commands/alpha/check/outputs/alpha_check_retry_after_output.json
-wqb_cli/docs/commands/alpha/check/outputs/alpha_check_output.json
+resources/docs/commands/alpha/check/outputs/alpha_check_retry_after_output.json
+resources/docs/commands/alpha/check/outputs/alpha_check_output.json
 ```

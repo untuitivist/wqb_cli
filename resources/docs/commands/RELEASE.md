@@ -1,17 +1,20 @@
-# Release Checks
+# Build a release candidate
 
-Run from repository root:
+Use a separate development environment with the `dev` dependencies installed. From the repository root, build the committed revision in a clean directory.
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\python.exe -m pip install -e .
-D:\_soft\Anaconda\envs\WQBRAIN\python.exe -m unittest discover -s tests
-D:\_soft\Anaconda\envs\WQBRAIN\python.exe -m build
-D:\_soft\Anaconda\envs\WQBRAIN\python.exe -m zipfile -l dist\wqb_cli-0.4.0-py3-none-any.whl
-D:\_soft\Anaconda\envs\WQBRAIN\python.exe -m pip install --force-reinstall dist\wqb_cli-0.4.0-py3-none-any.whl
-wqb --help
-wqb sqlitesimu --help
-wqb api stats
-wqb config list
+python scripts/build_release.py --ref HEAD --outdir dist/candidate
 ```
 
-Inspect both the wheel and source archive before publishing. `local/`, `research_runs/`, credentials, cookies, SQLite databases, logs, and existing `build/`, `dist/`, or `*.egg-info` contents must not be included in release artifacts.
+Choose an empty output directory. The builder checks the wheel and source archive, then writes `BUILD_INFO.json` and `SHA256SUMS.txt` beside them.
+
+Install the wheel into a fresh test environment and check the packaged entry points.
+
+```powershell
+$wheel = Get-Item dist/candidate/*.whl
+python -m pip install $wheel.FullName
+wqb --version
+wqb sqlitesimu --help
+wqb api stats
+wqb docs show simulations/create/fixtures/regular_fastexpr_single.json
+```

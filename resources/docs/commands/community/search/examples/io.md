@@ -1,17 +1,8 @@
-# File Output Example
-
-Real command:
+# Save search results
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe community search alpha --scope all --limit 3 --output "wqb_cli\docs\commands\community\search\outputs\search_alpha_output.json"
+wqb community search alpha --limit 3 --output online.json
+wqb sqlitecom search alpha --scope comments --sqlite forum.sqlite3 --limit 3 --output comments.json
 ```
 
-Output file:
-
-```text
-wqb_cli/docs/commands/community/search/outputs/search_alpha_output.json
-```
-
-This command has no JSON input file because the input is a search keyword and command options.
-The persisted JSON output is the same object printed to stdout.
-
+The second command reads a database you have already synced or imported.

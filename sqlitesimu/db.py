@@ -596,7 +596,8 @@ class SqliteStore:
                     PRIMARY KEY(batch_id, simulation_id)
                 )
             """)
-            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            if current < SCHEMA_VERSION:
+                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     @retry_database_lock
     def observe_simulation_poll(

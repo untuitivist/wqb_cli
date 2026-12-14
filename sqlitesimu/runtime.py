@@ -1,11 +1,6 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
-
-from ..core.client import is_wqb_daily_simulation_limit
-
 import math
 import queue
 import sqlite3
@@ -13,9 +8,12 @@ import threading
 import time
 import uuid
 from collections.abc import Callable
+from datetime import datetime, timedelta
 from typing import Any
-from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
+from ..core.client import is_wqb_daily_simulation_limit
+from ..core.simulation import simulation_id_from_location
 from .db import SqliteStore
 from .gateway import ApiGateway, ApiTransportError, SQLITESIMU_REAUTH_STATUSES
 from .models import BatchItemRecord, BatchRecord, ExperimentRecord, RUN_TERMINAL_STATES, RuntimePolicy
@@ -329,7 +327,7 @@ class SqliteSimuRuntime:
         status_code = _status_code(result)
         if status_code == 201:
             location = _response(result).get("location")
-            parent_id = _simulation_id(location)
+            parent_id = simulation_id_from_location(location)
             if isinstance(location, str) and parent_id:
                 self.store.accept_simulation(
                     batch.id,
@@ -867,14 +865,6 @@ def _child_ids(body: dict[str, Any]) -> list[str]:
         if value:
             values.append(str(value))
     return values
-
-
-def _simulation_id(location: Any) -> str | None:
-    if not isinstance(location, str) or not location.strip():
-        return None
-    path = urlparse(location).path.rstrip("/")
-    value = path.rsplit("/", 1)[-1]
-    return value or None
 
 
 def _next_eastern_midnight(now: float) -> float:

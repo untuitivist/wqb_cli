@@ -7,7 +7,7 @@ from ..core.auth import session_from_cookies
 from ..core.client import WqbClient
 from ..core.io import read_json_file, write_json
 from ..core.registry import EndpointRegistry
-from ..core.simulation import is_region_agnostic, region_agnostic_child_ids
+from ..core.simulation import is_region_agnostic, region_agnostic_child_ids, simulation_id_from_location
 
 
 def add_simu_parser(subparsers: argparse._SubParsersAction) -> None:
@@ -42,30 +42,22 @@ def add_simu_parser(subparsers: argparse._SubParsersAction) -> None:
 
 
 def handle_simu(args: argparse.Namespace, registry: EndpointRegistry) -> int:
+    client = WqbClient(registry, session_from_cookies(args.cookies))
     if args.simu_command == "cancel":
         endpoint = registry.get("/simulations/{simulation_id}")
-        client = WqbClient(registry, session_from_cookies(args.cookies))
         prepared = client.prepare(endpoint, "DELETE", path_vars={"simulation_id": args.simulation_id})
         result = client.call(prepared)
         write_json(result, args.output)
         return 0 if result.get("ok") else 1
-    if args.simu_command == "options":
+    if args.simu_command in {"options", "list"}:
         endpoint = registry.get("/simulations")
-        client = WqbClient(registry, session_from_cookies(args.cookies))
-        prepared = client.prepare(endpoint, "OPTIONS")
-        result = client.call(prepared)
-        write_json(result, args.output)
-        return 0
-    if args.simu_command == "list":
-        endpoint = registry.get("/simulations")
-        client = WqbClient(registry, session_from_cookies(args.cookies))
-        prepared = client.prepare(endpoint, "GET")
+        method = "OPTIONS" if args.simu_command == "options" else "GET"
+        prepared = client.prepare(endpoint, method)
         result = client.call(prepared)
         write_json(result, args.output)
         return 0
     if args.simu_command == "get":
         endpoint = registry.get("/simulations/{simulation_id}")
-        client = WqbClient(registry, session_from_cookies(args.cookies))
         prepared = client.prepare(endpoint, "GET", path_vars={"simulation_id": args.simulation_id})
         result = client.call(prepared, wait_retry_after=True, max_wait_seconds=args.max_wait_seconds)
         result["classification"] = _classify_simulation_result(result)
@@ -75,7 +67,6 @@ def handle_simu(args: argparse.Namespace, registry: EndpointRegistry) -> int:
     if args.simu_command == "create":
         endpoint = registry.get("/simulations")
         payload = read_json_file(args.input)
-        client = WqbClient(registry, session_from_cookies(args.cookies))
         prepared = client.prepare(endpoint, "POST", json_body=payload)
         if args.dry_run:
             write_json({"ok": True, "dry_run": True, "request": prepared.__dict__}, args.output)
@@ -86,7 +77,6 @@ def handle_simu(args: argparse.Namespace, registry: EndpointRegistry) -> int:
     if args.simu_command == "super-selection":
         endpoint = registry.get("/simulations/super-selection")
         payload = read_json_file(args.input) if args.input else None
-        client = WqbClient(registry, session_from_cookies(args.cookies))
         prepared = client.prepare(endpoint, args.method, json_body=payload)
         result = client.call(prepared)
         write_json(result, args.output)
@@ -101,12 +91,11 @@ def _create_and_wait_simulation(
     max_wait_seconds: float,
 ) -> dict[str, Any]:
     create_result = client.call(prepared)
-    create_classification = _classify_simulation_create(create_result)
-    simulation_id = _simulation_id_from_location(create_result)
+    simulation_id = simulation_id_from_location(create_result.get("response", {}).get("location"))
     result: dict[str, Any] = {
         "ok": False,
         "simulation_id": simulation_id,
-        "create_classification": create_classification,
+        "create_classification": _classify_simulation_create(create_result, simulation_id),
         "create": create_result,
     }
 
@@ -208,10 +197,9 @@ def _wait_child_simulations(
     return children
 
 
-def _classify_simulation_create(result: dict[str, Any]) -> dict[str, Any]:
+def _classify_simulation_create(result: dict[str, Any], simulation_id: str | None) -> dict[str, Any]:
     response = result.get("response", {})
     status_code = response.get("status_code")
-    simulation_id = _simulation_id_from_location(result)
     if status_code == 201 and simulation_id:
         return {
             "ok": True,
@@ -253,13 +241,6 @@ def _classify_simulation_result(result: dict[str, Any]) -> dict[str, Any]:
         "status": status,
         "reason": "simulation_result_unknown" if result.get("ok") else "simulation_get_failed",
     }
-
-
-def _simulation_id_from_location(result: dict[str, Any]) -> str | None:
-    location = ((result.get("response") or {}).get("location") or "").strip()
-    if not location:
-        return None
-    return location.rstrip("/").split("/")[-1] or None
 
 
 def _child_simulation_ids(result: dict[str, Any]) -> list[str]:

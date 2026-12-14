@@ -2,14 +2,16 @@ from __future__ import annotations
 
 import argparse
 import time
+from pathlib import Path
 from typing import Any
 
 from ..core.auth import session_from_cookies
 from ..core.client import WqbClient
 from ..core.io import parse_key_values, read_json_file, write_json
+from ..core.os_alphas import field_usage, sync_os
+from ..core.paths import DEFAULT_OS_DB
 from ..core.registry import EndpointRegistry
 from .common import add_range_argument, put_bool_if_set, put_if_set, put_range_if_set
-
 
 ALPHA_RANGE_FILTERS = [
     ("--date-created", "dateCreated"),
@@ -107,6 +109,20 @@ CORRELATION_PATHS = {
 def add_alpha_parser(subparsers: argparse._SubParsersAction) -> None:
     alpha = subparsers.add_parser("alpha", help="Alpha API commands")
     alpha_sub = alpha.add_subparsers(dest="alpha_command", required=True)
+
+    sync = alpha_sub.add_parser("os-sync", help="Sync your ACTIVE Alphas by submission time")
+    sync.add_argument("--since", help="First submission date, YYYY-MM-DD (New York time)")
+    sync.add_argument("--full", action="store_true", help="Reconcile the entire selected window")
+    sync.add_argument("--limit", type=int, default=100, help="Page size")
+    sync.add_argument("--max-pages-per-slice", type=int, default=100)
+    usage = alpha_sub.add_parser("field-usage", help="Find field references in the local OS snapshot")
+    usage.add_argument("--fields", required=True, help="Comma-separated field IDs")
+    usage.add_argument("--quarter", help="Submission quarter, e.g. 2026Q4")
+    for command in (sync, usage):
+        command.add_argument("--settings-region", type=str.upper)
+        command.add_argument("--settings-delay", type=int, choices=(0, 1))
+        command.add_argument("--db", type=Path, default=DEFAULT_OS_DB)
+        command.add_argument("--output", help="Write JSON result to file")
 
     get_parser = alpha_sub.add_parser("get", help="GET /alphas/{alpha_id}")
     get_parser.add_argument("alpha_id", help="Alpha id")
@@ -216,7 +232,17 @@ def add_alpha_parser(subparsers: argparse._SubParsersAction) -> None:
 
 
 def handle_alpha(args: argparse.Namespace, registry: EndpointRegistry) -> int:
+    if args.alpha_command == "field-usage":
+        result = field_usage(args.db, args.fields, region=args.settings_region,
+                             delay=args.settings_delay, quarter=args.quarter)
+        write_json(result, args.output)
+        return 0
     client = WqbClient(registry, session_from_cookies(args.cookies))
+    if args.alpha_command == "os-sync":
+        result = sync_os(client, args.db, since=args.since, region=args.settings_region, delay=args.settings_delay,
+                         limit=args.limit, max_pages=args.max_pages_per_slice, full=args.full)
+        write_json(result, args.output)
+        return 0
     if args.alpha_command == "all":
         endpoint = registry.get("/alphas")
         prepared = client.prepare(endpoint, "GET", params={"limit": args.limit, "offset": args.offset})

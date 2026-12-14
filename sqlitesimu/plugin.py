@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from ..core.paths import LOCAL_ROOT
+from ..core.paths import DEFAULT_SIMULATION_DB
 from ..sdk import PluginContext
 from .db import SCHEMA_VERSION, SqliteStore
 from .gateway import WqbApiGateway
@@ -19,7 +19,7 @@ from .template_report import (
 )
 
 
-DEFAULT_DATABASE_PATH = LOCAL_ROOT / "sqlitesimu" / "simulations.sqlite3"
+DEFAULT_DATABASE_PATH = DEFAULT_SIMULATION_DB
 
 
 class SqliteSimuPlugin:

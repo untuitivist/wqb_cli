@@ -1,21 +1,21 @@
 # File IO Example
 
-Real command:
+Command
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu create --input "wqb_cli\\docs\\commands\simulations\create\fixtures\simulation_create_input.json" --output "wqb_cli\\docs\\commands\simulations\create\outputs\simulation_create_output.json"
+wqb simu create --input "resources/docs/commands/simulations/create/fixtures/simulation_create_input.json" --output simulation_create_output.json
 ```
 
-Real input:
+Input file
 
 ```text
-wqb_cli/docs/commands/simulations/create/fixtures/simulation_create_input.json
+resources/docs/commands/simulations/create/fixtures/simulation_create_input.json
 ```
 
-Real output:
+Saved example
 
 ```text
-wqb_cli/docs/commands/simulations/create/outputs/simulation_create_output.json
+resources/docs/commands/simulations/create/outputs/simulation_create_output.json
 ```
 
 Observed result shape:

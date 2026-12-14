@@ -1,15 +1,15 @@
 # Direct Argument Example
 
-Real command:
+Command
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu options --output "wqb_cli\\docs\\commands\simulations\options\outputs\options_command_output.json"
+wqb simu options --output options_command_output.json
 ```
 
-Real output:
+Saved example
 
 ```text
-wqb_cli/docs/commands/simulations/options/outputs/options_command_output.json
+resources/docs/commands/simulations/options/outputs/options_command_output.json
 ```
 
 Observed result:

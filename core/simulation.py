@@ -1,6 +1,14 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlparse
+
+
+def simulation_id_from_location(location: Any) -> str | None:
+    if not isinstance(location, str) or not location.strip():
+        return None
+    path = urlparse(location.strip()).path.rstrip("/")
+    return path.rsplit("/", 1)[-1] or None
 
 
 def is_region_agnostic(payload: Any) -> bool:

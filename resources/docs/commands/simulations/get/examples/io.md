@@ -4,13 +4,13 @@
 The real example uses the simulation created by `simulations/create`:
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu get 25hy8yeL94KI9BQwSfxUVXE --max-wait-seconds 900 --output "wqb_cli\\docs\\commands\simulations\get\outputs\simulation_get_latest_output.json"
+wqb simu get 25hy8yeL94KI9BQwSfxUVXE --max-wait-seconds 900 --output simulation_get_latest_output.json
 ```
 
-Real output:
+Saved example
 
 ```text
-wqb_cli/docs/commands/simulations/get/outputs/simulation_get_latest_output.json
+resources/docs/commands/simulations/get/outputs/simulation_get_latest_output.json
 ```
 
 Observed result:
@@ -28,7 +28,7 @@ Observed result:
 Additional real completed output:
 
 ```text
-wqb_cli/docs/commands/simulations/get/outputs/simulation_get_created_output.json
+resources/docs/commands/simulations/get/outputs/simulation_get_created_output.json
 ```
 
 Observed result:

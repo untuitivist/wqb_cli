@@ -19,6 +19,7 @@ from .commands.docs import add_docs_parser, handle_docs
 from .commands.event import add_event_parser, handle_event
 from .commands.errors import add_errors_parser, handle_errors
 from .commands.platform import add_platform_parser, handle_platform
+from .commands.research import add_research_parsers, handle_research
 from .commands.search import add_search_parser, handle_search
 from .commands.shortcut import add_shortcut_parser, handle_shortcut
 from .commands.simu import add_simu_parser, handle_simu
@@ -39,7 +40,7 @@ def build_parser(plugins: Iterable[CliPlugin] | None = None) -> argparse.Argumen
     parser = argparse.ArgumentParser(prog="wqb", description="Agent-first WorldQuant BRAIN API CLI")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--registry", help="Path to api_inventory_complete.json")
-    parser.add_argument("--cookies", help="Path to cookies.json; default is wqb_cli/local/auth/cookies.json")
+    parser.add_argument("--cookies", help="Path to cookies.json under the local auth directory")
     sub = parser.add_subparsers(dest="command", required=True)
 
     api = sub.add_parser("api", help="Call API endpoints from the registry")
@@ -68,7 +69,7 @@ def build_parser(plugins: Iterable[CliPlugin] | None = None) -> argparse.Argumen
     call_parser.add_argument("--input", help="JSON file containing path_vars, params, json")
     call_parser.add_argument("--json", help="Inline JSON request body")
     call_parser.add_argument("--dry-run", action="store_true", help="Validate and preview the request without sending HTTP")
-    call_parser.add_argument("--env-auth", action="store_true", help="For POST /authentication, read EMAIL/PASSWORD from wqb_cli/local/.env")
+    call_parser.add_argument("--env-auth", action="store_true", help="Read login credentials from the local .env file")
     call_parser.add_argument("--output", help="Write JSON result to file")
 
     auth = sub.add_parser("auth", help="Authentication helpers")
@@ -102,6 +103,7 @@ def build_parser(plugins: Iterable[CliPlugin] | None = None) -> argparse.Argumen
     add_event_parser(sub)
     add_errors_parser(sub)
     add_platform_parser(sub)
+    add_research_parsers(sub)
     add_search_parser(sub)
     add_shortcut_parser(sub)
     add_simu_parser(sub)
@@ -280,6 +282,8 @@ def main(argv: list[str] | None = None) -> None:
             code = handle_errors(args, load_registry(args))
         elif args.command == "platform":
             code = handle_platform(args, load_registry(args))
+        elif args.command in {"agent", "evidence"}:
+            code = handle_research(args)
         elif args.command == "search":
             code = handle_search(args, load_registry(args))
         elif args.command in {"shortcut", "quick"}:

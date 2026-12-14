@@ -1,10 +1,21 @@
 from __future__ import annotations
 
 import argparse
+import getpass
+import os
+from pathlib import Path
 
+from ..core import paths
 from ..core.auth import session_from_cookies
 from ..core.client import WqbClient
-from ..core.config_store import get_config_value, init_config, load_config, parse_config_value, save_config, set_config_value
+from ..core.config_store import (
+    get_config_value,
+    init_config,
+    load_config,
+    parse_config_value,
+    save_config,
+    set_config_value,
+)
 from ..core.io import write_json
 from ..core.registry import EndpointRegistry
 from ..core.secrets import keyring_available, set_secret
@@ -15,7 +26,10 @@ def add_config_parser(subparsers: argparse._SubParsersAction) -> None:
     config.add_argument("--config", dest="config_path", help="Path to local config.json")
     config_sub = config.add_subparsers(dest="config_command", required=True)
 
-    init_parser = config_sub.add_parser("init", help="Create wqb_cli/local/config.json")
+    locations = config_sub.add_parser("paths", help="Show configuration and database locations")
+    locations.add_argument("--output", help="Write JSON result to file")
+
+    init_parser = config_sub.add_parser("init", help="Create the local config file")
     init_parser.add_argument("--force", action="store_true", help="Overwrite existing config")
     init_parser.add_argument("--output", help="Write JSON result to file")
 
@@ -33,7 +47,7 @@ def add_config_parser(subparsers: argparse._SubParsersAction) -> None:
 
     secret_parser = config_sub.add_parser("set-secret", help="Store a secret in keyring")
     secret_parser.add_argument("key", choices=["auth.password"], help="Secret key")
-    secret_parser.add_argument("value", help="Secret value")
+    secret_parser.add_argument("value", nargs="?", help="Secret value, prompted if omitted")
     secret_parser.add_argument("--service", default="wqb-cli", help="Keyring service name")
     secret_parser.add_argument("--username", help="Keyring username; defaults to auth.email")
     secret_parser.add_argument("--output", help="Write JSON result to file")
@@ -46,6 +60,12 @@ def add_config_parser(subparsers: argparse._SubParsersAction) -> None:
 
 
 def handle_config(args: argparse.Namespace, registry: EndpointRegistry) -> int:
+    if args.config_command == "paths":
+        config = Path(args.config_path) if args.config_path else paths.DEFAULT_CONFIG_PATH
+        locations = {name: str(path) for name, path in paths.data_paths(config).items()}
+        locations["community"] = os.environ.get("WQB_COMMUNITY_SQLITE") or locations["community"]
+        write_json({"ok": True, "config": str(config), **locations}, args.output)
+        return 0
     if args.config_command == "init":
         result = {"ok": True, **init_config(args.config_path, force=args.force), "keyring_available": keyring_available()}
         write_json(result, args.output)
@@ -71,6 +91,8 @@ def handle_config(args: argparse.Namespace, registry: EndpointRegistry) -> int:
     if args.config_command == "set":
         config = load_config(args.config_path)
         value = parse_config_value(args.value)
+        if args.key == "paths.data_dir" and value is not None:
+            value = str(Path(args.value).expanduser().resolve())
         set_config_value(config, args.key, value)
         path = save_config(config, args.config_path)
         write_json({"ok": True, "path": str(path), "key": args.key, "value": value}, args.output)
@@ -81,7 +103,8 @@ def handle_config(args: argparse.Namespace, registry: EndpointRegistry) -> int:
         if not username:
             write_json({"ok": False, "reason": "missing_keyring_username", "hint": "Set auth.email first or pass --username"}, args.output)
             return 1
-        result = set_secret(args.service, username, args.value)
+        password = args.value if args.value is not None else getpass.getpass("BRAIN password: ")
+        result = set_secret(args.service, username, password)
         if result.get("ok"):
             set_config_value(config, "auth.keyring_service", args.service)
             set_config_value(config, "auth.keyring_username", username)

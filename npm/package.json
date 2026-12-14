@@ -1,0 +1,11 @@
+{
+  "name": "wqb-cli",
+  "version": "0.7.0",
+  "description": "WorldQuant BRAIN CLI with a bundled Python runtime",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": "github:untuitivist/wqb_cli",
+  "bin": { "wqb": "wqb.js" },
+  "files": ["wqb.js", "runtime"],
+  "os": ["win32"],
+  "cpu": ["x64"]
+}

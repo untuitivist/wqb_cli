@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wqb-cli"
-version = "0.6.3"
-description = "Agent-first WorldQuant BRAIN CLI with durable batch simulations and template-family workflows."
+version = "0.7.0"
+description = "Command-line tools for WorldQuant BRAIN data, simulations and Alpha analysis."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 authors = [
     { name = "wiz" },
 ]
@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["build>=1.2", "setuptools>=78.1.1", "wheel>=0.45.1", "pytest>=8", "pip-audit>=2.7"]
+dev = ["build>=1.2", "setuptools>=78.1.1", "wheel>=0.45.1", "pytest>=8", "pip-audit>=2.7", "tomli>=2; python_version < '3.11'"]
 
 [project.scripts]
 wqb = "wqb_cli.cli:main"
@@ -36,7 +36,7 @@ Repository = "https://github.com/untuitivist/wqb_cli"
 Author = "https://github.com/untuitivist"
 
 [tool.setuptools]
-packages = ["wqb_cli", "wqb_cli.commands", "wqb_cli.core", "wqb_cli.sqlitesimu"]
+packages = ["wqb_cli", "wqb_cli.commands", "wqb_cli.core", "wqb_cli.research", "wqb_cli.sqlitesimu"]
 include-package-data = false
 
 [tool.setuptools.package-dir]
@@ -57,6 +57,14 @@ wqb_cli = [
     "resources/docs/**/*.sql",
     "workflows/*.md",
     "workflows/**/*.md",
+]
+
+[tool.setuptools.exclude-package-data]
+wqb_cli = [
+    "resources/api_inventory/_raw/*",
+    "resources/api_inventory/endpoints/*",
+    "resources/api_inventory/reports/*",
+    "resources/docs/commands/TEST_REPORT.md",
 ]
 
 [tool.pytest.ini_options]

@@ -1,8 +1,8 @@
 # File IO Example
 
 `auth status` does not require input.
-Use shell redirection or `Tee-Object` if a saved output file is needed:
+Use `--output` to save the response as UTF-8 JSON.
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe auth status > wqb_cli\\docs\\commands\auth\status\outputs\status_output.json
+wqb auth status --output status_output.json
 ```

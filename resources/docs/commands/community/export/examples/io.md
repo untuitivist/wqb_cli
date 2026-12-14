@@ -1,22 +1,8 @@
-# File Output Example
-
-Real command:
+# Save an import receipt
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe community export --source "wqb_cli\local\community\WQPCommunityState_20260505_141911.json" --output "wqb_cli\docs\commands\community\export\outputs\export_output.json"
+wqb sqlitecom import --source export.json --sqlite forum.sqlite3 --output import.json
+wqb sqlitecom status --sqlite forum.sqlite3
 ```
 
-Source file:
-
-```text
-wqb_cli/local/community/WQPCommunityState_20260505_141911.json
-```
-
-Output file:
-
-```text
-wqb_cli/docs/commands/community/export/outputs/export_output.json
-```
-
-The generated SQLite file is written to `wqb_cli/local/community/community.sqlite3` by default.
-It is ignored by Git because it is large local data.
+`import.json` contains the receipt. `forum.sqlite3` contains the searchable records.

@@ -1,15 +1,15 @@
 # Direct Argument Example
 
-Real command:
+Command
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe auth status
+wqb auth status
 ```
 
-Real output:
+Saved example
 
 ```text
-wqb_cli/docs/commands/auth/status/outputs/status_output.json
+resources/docs/commands/auth/status/outputs/status_output.json
 ```
 
 Observed result:

@@ -19,11 +19,7 @@ _POST_URL_ID_RE = re.compile(r"/community/posts/(?P<post_id>\d+)-")
 
 def candidate_export_files() -> list[Path]:
     patterns = ("WQPCommunityState_*.json", "WQPCommunityState_*.wqcs")
-    roots = [
-        DEFAULT_COMMUNITY_DIR,
-        Path.home() / "Downloads",
-        Path(r"U:\Project\MainCode\3.Work\WQB\WebDataScope-0.9.3"),
-    ]
+    roots = [DEFAULT_COMMUNITY_DIR, Path.home() / "Downloads"]
     candidates: list[Path] = []
     for root in roots:
         if not root.exists():

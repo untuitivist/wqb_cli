@@ -33,7 +33,7 @@ def release_fixture(version: str = "0.6.4", *, metadata: bytes | None = None) ->
     buffer = io.BytesIO()
     with ZipFile(buffer, "w") as archive:
         archive.writestr(f"wqb_cli-{version}.dist-info/METADATA", metadata or
-                         f"Metadata-Version: 2.1\nName: wqb-cli\nVersion: {version}\nRequires-Python: >=3.11\n".encode())
+                         f"Metadata-Version: 2.1\nName: wqb-cli\nVersion: {version}\nRequires-Python: >=3.10\n".encode())
     wheel = buffer.getvalue()
     wheel_name = f"wqb_cli-{version}-py3-none-any.whl"
     checksums = f"{hashlib.sha256(wheel).hexdigest()}  {wheel_name}\n".encode()

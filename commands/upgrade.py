@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 
 import requests
@@ -30,6 +31,12 @@ def handle_upgrade(args: argparse.Namespace) -> int:
             result = upgrade_status(args.status, wait=args.wait)
         elif args.wait:
             raise UpgradeError("invalid_upgrade_options", "--wait requires --status PATH")
+        elif os.environ.get("WQB_INSTALLER") == "npm":
+            result = {
+                "ok": args.check or args.dry_run,
+                "reason": "managed_by_npm",
+                "detail": "Install the new .tgz with npm install -g using the same --prefix.",
+            }
         else:
             result = upgrade(target_version=args.target_version, check=args.check, dry_run=args.dry_run,
                              reinstall=args.reinstall, allow_downgrade=args.allow_downgrade, output=args.output)

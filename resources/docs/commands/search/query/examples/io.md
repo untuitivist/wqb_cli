@@ -1,19 +1,19 @@
 # File IO Example
 
-Real command:
+Command
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe api call GET /search --input "wqb_cli\\docs\\commands\search\query\fixtures\search_input.json" --output "wqb_cli\\docs\\commands\search\query\outputs\search_api_output.json"
+wqb api call GET /search --input "resources/docs/commands/search/query/fixtures/search_input.json" --output search_api_output.json
 ```
 
-Real input:
+Input file
 
 ```text
-wqb_cli/docs/commands/search/query/fixtures/search_input.json
+resources/docs/commands/search/query/fixtures/search_input.json
 ```
 
-Real output:
+Saved example
 
 ```text
-wqb_cli/docs/commands/search/query/outputs/search_api_output.json
+resources/docs/commands/search/query/outputs/search_api_output.json
 ```

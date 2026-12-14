@@ -43,7 +43,7 @@ elif language == FASTEXPR:
 Input file:
 
 ```text
-wqb_cli/docs/commands/simulations/create/fixtures/regular_fastexpr_single.json
+resources/docs/commands/simulations/create/fixtures/regular_fastexpr_single.json
 ```
 
 Input JSON: `examples/input_json.md#regular-fastexpr-single-simulation`.
@@ -51,7 +51,7 @@ Input JSON: `examples/input_json.md#regular-fastexpr-single-simulation`.
 Command:
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu create --input "wqb_cli\\docs\\commands\simulations\create\fixtures\regular_fastexpr_single.json" --max-wait-seconds 900 --output "wqb_cli\\docs\\commands\simulations\create\outputs\regular_fastexpr_single_create.json"
+wqb simu create --input "resources/docs/commands/simulations/create/fixtures/regular_fastexpr_single.json" --max-wait-seconds 900 --output regular_fastexpr_single_create.json
 ```
 
 Final observed result:
@@ -72,7 +72,7 @@ Final observed result:
 Input file:
 
 ```text
-wqb_cli/docs/commands/simulations/create/fixtures/regular_fastexpr_multi.json
+resources/docs/commands/simulations/create/fixtures/regular_fastexpr_multi.json
 ```
 
 Input JSON: `examples/input_json.md#regular-fastexpr-multi-simulation`.
@@ -80,7 +80,7 @@ Input JSON: `examples/input_json.md#regular-fastexpr-multi-simulation`.
 Command:
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu create --input "wqb_cli\\docs\\commands\simulations\create\fixtures\regular_fastexpr_multi.json" --max-wait-seconds 900 --output "wqb_cli\\docs\\commands\simulations\create\outputs\regular_fastexpr_multi_create.json"
+wqb simu create --input "resources/docs/commands/simulations/create/fixtures/regular_fastexpr_multi.json" --max-wait-seconds 900 --output regular_fastexpr_multi_create.json
 ```
 
 Multi-simulation constraints:
@@ -106,8 +106,8 @@ Parent summary:
 If you need to re-check a child later, use `simu get` directly:
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu get 2gwGaU59a5dqcySQM4Ft1gn --max-wait-seconds 900 --output "wqb_cli\\docs\\commands\simulations\get\outputs\regular_fastexpr_multi_child_1_get.json"
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu get 3RTDPvcRM4JtczS18UmrIqML --max-wait-seconds 900 --output "wqb_cli\\docs\\commands\simulations\get\outputs\regular_fastexpr_multi_child_2_get.json"
+wqb simu get 2gwGaU59a5dqcySQM4Ft1gn --max-wait-seconds 900 --output regular_fastexpr_multi_child_1_get.json
+wqb simu get 3RTDPvcRM4JtczS18UmrIqML --max-wait-seconds 900 --output regular_fastexpr_multi_child_2_get.json
 ```
 
 ## REGULAR PYTHON Single
@@ -115,7 +115,7 @@ D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu get 3RTDPvcRM4JtczS18UmrIqML
 Input file:
 
 ```text
-wqb_cli/docs/commands/simulations/create/fixtures/regular_python_single.json
+resources/docs/commands/simulations/create/fixtures/regular_python_single.json
 ```
 
 Input JSON: `examples/input_json.md#regular-python-single-simulation`.
@@ -123,7 +123,7 @@ Input JSON: `examples/input_json.md#regular-python-single-simulation`.
 Command:
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu create --input "wqb_cli\\docs\\commands\simulations\create\fixtures\regular_python_single.json" --max-wait-seconds 900 --output "wqb_cli\\docs\\commands\simulations\create\outputs\regular_python_single_create.json"
+wqb simu create --input "resources/docs/commands/simulations/create/fixtures/regular_python_single.json" --max-wait-seconds 900 --output regular_python_single_create.json
 ```
 
 Final observed result:
@@ -143,7 +143,7 @@ Final observed result:
 Input file:
 
 ```text
-wqb_cli/docs/commands/simulations/create/fixtures/super_single.json
+resources/docs/commands/simulations/create/fixtures/super_single.json
 ```
 
 Input JSON: `examples/input_json.md#super-single-simulation`.
@@ -151,7 +151,7 @@ Input JSON: `examples/input_json.md#super-single-simulation`.
 Command:
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe simu create --input "wqb_cli\\docs\\commands\simulations\create\fixtures\super_single.json" --max-wait-seconds 900 --output "wqb_cli\\docs\\commands\simulations\create\outputs\super_single_create.json"
+wqb simu create --input "resources/docs/commands/simulations/create/fixtures/super_single.json" --max-wait-seconds 900 --output super_single_create.json
 ```
 
 Final observed result:
@@ -172,7 +172,7 @@ Final observed result:
 After a simulation returns an alpha, inspect it with `alpha get`:
 
 ```powershell
-D:\_soft\Anaconda\envs\WQBRAIN\Scripts\wqb.exe alpha get rKbwexz3 --output "wqb_cli\\docs\\commands\alpha\get\outputs\regular_fastexpr_single_alpha.json"
+wqb alpha get rKbwexz3 --output regular_fastexpr_single_alpha.json
 ```
 
 Alpha detail output verifies the alpha id, language, status, and metric fields. It is not a submission-readiness decision by itself.

@@ -2,15 +2,17 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import sqlite3
 import time
-from contextlib import contextmanager
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from .community_store import flatten_docs, flatten_forum_topics, init_sqlite_schema, load_community_export
+from .sqlite import readonly_connection, writer_lock as database_writer_lock
+
+writer_lock = partial(database_writer_lock, owner="sqlitecom")
 
 
 TABLE_KEYS = {
@@ -38,38 +40,6 @@ def encode(value: Any) -> str:
 
 def fingerprint(value: Any) -> str:
     return hashlib.sha256(encode(value).encode("utf-8")).hexdigest()
-
-
-def readonly_connection(path: Path) -> sqlite3.Connection:
-    connection = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
-    connection.row_factory = sqlite3.Row
-    return connection
-
-
-@contextmanager
-def writer_lock(path: Path) -> Iterator[None]:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handle = path.with_name(path.name + ".sync.lock").open("a+b")
-    if handle.tell() == 0:
-        handle.write(b"0")
-        handle.flush()
-    handle.seek(0)
-    try:
-        if os.name == "nt":
-            import msvcrt
-
-            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        handle.close()
-        raise RuntimeError("Another sqlitecom writer is using this database") from None
-    try:
-        yield
-    finally:
-        handle.close()
 
 
 class CommunityStore:
@@ -292,6 +262,9 @@ def query_storage(path: Path, sql: str, *, parameters: dict[str, Any] | list[Any
         cursor = connection.execute(sql, parameters if parameters is not None else {})
         rows = cursor.fetchmany(max_rows + 1)
         return {"ok": True, "sqlite_path": str(path), "columns": [column[0] for column in cursor.description or []], "rows": [list(row) for row in rows[:max_rows]], "row_count": min(len(rows), max_rows), "truncated": len(rows) > max_rows, "read_only": True}
+    except sqlite3.Warning as error:
+        # Python 3.10 reports multiple statements as a Warning.
+        raise sqlite3.ProgrammingError(str(error)) from error
     finally:
         connection.close()
 

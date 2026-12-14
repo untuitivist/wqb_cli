@@ -7,6 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from wqb_cli.cli import build_parser, handle_auth
+from wqb_cli.commands.shortcut import handle_shortcut
+from wqb_cli.core.registry import EndpointRegistry
 
 
 class AuthOutputTests(unittest.TestCase):
@@ -21,6 +23,26 @@ class AuthOutputTests(unittest.TestCase):
                     client.return_value.call.return_value = reply
                     self.assertEqual(handle_auth(args), 0)
                 self.assertEqual(json.loads(target.read_text(encoding="utf-8")), reply)
+
+
+class AlphaReportTests(unittest.TestCase):
+    def test_partial_report_fails_when_a_correlation_times_out(self) -> None:
+        args = build_parser(plugins=[]).parse_args(["quick", "alpha-report", "abc"])
+
+        def reply(request, **kwargs):
+            timed_out = request.url.endswith("/correlations/prod")
+            return {"ok": True, "response": {"status_code": 200, "wait_timed_out": timed_out, "body": {}}}
+
+        with (
+            patch("wqb_cli.commands.shortcut.session_from_cookies"),
+            patch("wqb_cli.commands.shortcut.WqbClient.call", side_effect=reply),
+            patch("wqb_cli.commands.shortcut.write_json") as write,
+        ):
+            self.assertEqual(handle_shortcut(args, EndpointRegistry.load()), 1)
+        report = write.call_args.args[0]
+        self.assertFalse(report["ok"])
+        self.assertFalse(report["prod_correlation"]["ok"])
+        self.assertTrue(report["yearly_stats"]["ok"])
 
 
 if __name__ == "__main__":

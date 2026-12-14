@@ -45,20 +45,27 @@ def build(wheel: Path, embedded: Path | None, dependencies: Path | None) -> None
         with ZipFile(embedded) as archive:
             archive.extractall(runtime)
         (runtime / "python313._pth").write_text("python313.zip\n.\npackages\n", encoding="ascii")
-        install = [
+        wheels = Path(temp) / "wheels"
+        download = [
             sys.executable,
             "-m",
             "pip",
-            "install",
+            "download",
             "--only-binary=:all:",
-            "--no-compile",
-            "--target",
-            str(runtime / "packages"),
+            "--dest",
+            str(wheels),
             str(wheel),
         ]
         if dependencies:
-            install.extend(["--no-index", "--find-links", str(dependencies.resolve())])
-        subprocess.run(install, check=True)
+            download.extend(["--no-index", "--find-links", str(dependencies.resolve())])
+        subprocess.run(download, check=True)
+        # The embedded runtime imports directly from packages. pip-generated
+        # launchers and direct_url.json would point at the build machine.
+        for artifact in wheels.glob("*.whl"):
+            with ZipFile(artifact) as archive:
+                if any(name.split("/")[0].endswith(".data") for name in archive.namelist()):
+                    raise ValueError(f"{artifact.name} needs installation outside site-packages")
+                archive.extractall(runtime / "packages")
         subprocess.run(
             [
                 runtime / "python.exe",

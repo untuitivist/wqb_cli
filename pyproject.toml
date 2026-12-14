@@ -55,8 +55,6 @@ wqb_cli = [
     "resources/docs/**/*.md",
     "resources/docs/**/*.json",
     "resources/docs/**/*.sql",
-    "workflows/*.md",
-    "workflows/**/*.md",
 ]
 
 [tool.setuptools.exclude-package-data]

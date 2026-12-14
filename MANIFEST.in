@@ -13,7 +13,6 @@ recursive-include resources/community_api *.json *.md
 recursive-include resources/help_center_api *.json *.md
 recursive-include resources/docs *.md *.json *.sql
 exclude resources/docs/commands/TEST_REPORT.md
-recursive-include workflows *.md
 recursive-exclude local *
 prune local
 prune research_runs

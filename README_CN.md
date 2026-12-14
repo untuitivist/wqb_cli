@@ -220,6 +220,6 @@ wqb sqlitecom search "workflow" --sort votes --sqlite forum.sqlite3
 
 用 `python scripts/build_release.py --outdir dist/0.7.0` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.0/wqb_cli-0.7.0-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
 
-[命令文档](resources/docs/commands/README.md) · [研究流程](workflows/README.md) · [更新记录](CHANGELOG.md)
+[命令文档](resources/docs/commands/README.md) · [模板校验与报告](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [更新记录](CHANGELOG.md)
 
 [wiz](https://github.com/untuitivist) · [untuitivist/wqb_cli](https://github.com/untuitivist/wqb_cli) · [GPL-3.0-only 附 Commons Clause](LICENSE)

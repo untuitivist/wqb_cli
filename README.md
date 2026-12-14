@@ -221,6 +221,6 @@ In a separate development environment, run `python -m pip install ".[dev]"` from
 
 Build the wheel with `python scripts/build_release.py --outdir dist/0.7.0`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.0/wqb_cli-0.7.0-py3-none-any.whl`. The `.tgz` lands beside the wheel.
 
-[Command reference](resources/docs/commands/README.md) · [Research workflows](workflows/README.md) · [Changelog](CHANGELOG.md)
+[Command reference](resources/docs/commands/README.md) · [Template validation and reports](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [Changelog](CHANGELOG.md)
 
 [wiz](https://github.com/untuitivist) · [untuitivist/wqb_cli](https://github.com/untuitivist/wqb_cli) · [GPL-3.0-only with Commons Clause](LICENSE)

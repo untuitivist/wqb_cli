@@ -10,6 +10,24 @@ English · [简体中文](README_CN.md)
 
 ## Install
 
+### Copy this prompt to your agent
+
+```text
+Install the Windows x64 build of wqb-cli from https://github.com/untuitivist/wqb_cli
+
+Check for Node.js and npm. Use the wqb-cli-*.tgz package with bundled Python.
+Use the file I provide or look in the project's dist directory and GitHub Releases.
+If you can't find it, ask me for the package.
+On a fresh install, ask where to store the program and data. On upgrade, reuse my settings and databases.
+Install the file with npm install -g. For a custom directory, use --prefix and add it to my user Path.
+Set the data root with wqb config set paths.data_dir. For existing data, use the parent of community and data_all.
+
+In a new PowerShell window, run Get-Command wqb, wqb --version and wqb config paths.
+Report the executable location, version and database paths.
+```
+
+### Manual installation
+
 **Windows x64 preview** includes its Python runtime. With Node.js and npm installed, open PowerShell in the folder containing the `.tgz`. This example puts the program on `D:` and the forum database, Scope files and simulations on `E:`.
 
 ```powershell

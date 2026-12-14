@@ -10,6 +10,23 @@
 
 ## 安装
 
+### 直接复制给 Agent 安装
+
+```text
+请帮我安装 wqb-cli 的 Windows x64 版，项目在 https://github.com/untuitivist/wqb_cli
+
+检查 Node.js 和 npm，使用自带 Python 的 wqb-cli-*.tgz。
+优先用我提供的包，也可以在项目的 dist 目录或 GitHub Releases 里找。找不到就问我要。
+首次安装时先问我程序和数据分别放在哪里。升级时沿用已有配置和数据库。
+用 npm install -g 安装该文件。指定程序目录时加 --prefix，并将该目录加入用户 Path。
+用 wqb config set paths.data_dir 设置数据根目录。已有数据时选包含 community 和 data_all 的目录。
+
+在新开的 PowerShell 中运行 Get-Command wqb、wqb --version 和 wqb config paths，
+告诉我实际调用的程序、版本和数据库路径。
+```
+
+### 手动安装
+
 **Windows x64 预览版**带有 Python 运行时。装好 Node.js 和 npm 后，在 `.tgz` 所在目录打开 PowerShell。下面把程序装到 `D:\Apps\wqb`，把论坛库、Scope 文件和回测数据放到 `E:\WQB`。
 
 ```powershell

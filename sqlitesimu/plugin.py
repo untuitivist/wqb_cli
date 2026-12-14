@@ -77,7 +77,7 @@ class SqliteSimuPlugin:
 
         validate = commands.add_parser(
             "template-validate",
-            help="Validate the strict BatchSimu template and lineage format",
+            help="Check REGULAR template expressions, settings and lineage metadata",
         )
         validate.add_argument("input", help="Simulation manifest JSON path")
         validate.add_argument("--output", help="Write the JSON result to a file")
@@ -99,8 +99,7 @@ class SqliteSimuPlugin:
         report.add_argument(
             "--analysis-contract",
             help=(
-                "Pre-registered F analysis contract containing minimum_ready_coverage, "
-                "interval and an optional discovery_screen"
+                "JSON file with minimum_ready_coverage, interval and an optional discovery_screen"
             ),
         )
         report.add_argument("--output", help="Write the normalized JSON report to a file")

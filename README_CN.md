@@ -13,41 +13,49 @@
 ### 直接复制给 Agent 安装
 
 ```text
-请帮我安装 wqb-cli 的 Windows x64 版，项目在 https://github.com/untuitivist/wqb_cli
-
-检查 Node.js 和 npm，使用自带 Python 的 wqb-cli-*.tgz。
-优先用我提供的包，也可以在项目的 dist 目录或 GitHub Releases 里找。找不到就问我要。
-首次安装时先问我程序和数据分别放在哪里。升级时沿用已有配置和数据库。
-用 npm install -g 安装该文件。指定程序目录时加 --prefix，并将该目录加入用户 Path。
-用 wqb config set paths.data_dir 设置数据根目录。已有数据时选包含 community 和 data_all 的目录。
-
-在新开的 PowerShell 中运行 Get-Command wqb、wqb --version 和 wqb config paths，
-告诉我实际调用的程序、版本和数据库路径。
+请从 https://github.com/untuitivist/wqb_cli/releases/latest 安装 wqb-cli。
+检查系统、CPU 架构、Node.js 和 npm。Windows x64 选 win32-x64.tgz，
+Linux x64（glibc 2.34 及以上）选 linux-x64.tgz，用 npm install -g 加安装包下载地址。
+其他平台请用 Python 3.10 以上版本在独立环境安装同一版本的 .whl。
+首次安装先问我程序和数据分别放在哪里。升级时沿用已有配置和数据库。
+指定程序目录时用 npm 的 --prefix，把 Windows 的该目录或 Linux 的 bin 子目录加入 PATH。
+用 wqb config set paths.data_dir 设置数据根目录，已有数据时选包含 community 和 data_all 的目录。
+在新终端运行 wqb --version 和 wqb config paths，告诉我版本、程序位置和数据库路径。
 ```
 
 ### 手动安装
 
-**Windows x64 预览版**带有 Python 运行时。装好 Node.js 和 npm 后，在 `.tgz` 所在目录打开 PowerShell。下面把程序装到 `D:\Apps\wqb`，把论坛库、Scope 文件和回测数据放到 `E:\WQB`。
+两个 npm 包都自带 Python 和依赖。装好 Node.js 和 npm 后，按系统选择一组命令。
+
+**Windows x64 · PowerShell**
 
 ```powershell
-npm install -g --prefix D:\Apps\wqb .\wqb-cli-0.7.0-rc.1.tgz
-$env:Path = "D:\Apps\wqb;$env:Path"
-wqb config set paths.data_dir E:\WQB
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-win32-x64.tgz
+wqb --version
 wqb config paths
 ```
 
-把 `D:\Apps\wqb` 加入用户 `Path` 后，新终端也能直接运行 `wqb`。已有数据时，指定包含 `community` 和 `data_all` 的上级目录即可。切换目录只更新配置。升级时用相同的 `--prefix` 安装新版 `.tgz`。[目录设置](resources/docs/commands/config/README.md)
+**Linux x64 · glibc 2.34 及以上**
 
-**Python 稳定版**需要 Python 3.11 或更高版本。已有 `WQBRAIN` 环境时可以这样安装。[其他版本](https://github.com/untuitivist/wqb_cli/releases)
-
-```powershell
-conda activate WQBRAIN
-$version = "0.6.3"
-python -m pip install "https://github.com/untuitivist/wqb_cli/releases/download/v$version/wqb_cli-$version-py3-none-any.whl"
+```bash
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-linux-x64.tgz
+export PATH="$HOME/.local/bin:$PATH"
 wqb --version
+wqb config paths
 ```
 
-以后在研究目录里激活环境就可以用 `wqb`。运行 `wqb upgrade --check` 查看更新，`wqb upgrade` 安装新版。[更新说明](resources/docs/commands/upgrade/README.md)
+在 Linux 上可将 `export PATH` 这一行写进 shell 启动文件。Windows 上若想指定程序目录，在 `-g` 后加 `--prefix D:\Apps\wqb`，再把该目录加入用户 `Path`。升级时用相同的安装目录和新版 `.tgz` 地址。
+
+默认数据放在 `~/.wqb`。用 `wqb config set paths.data_dir E:\WQB` 或 `wqb config set paths.data_dir /data/wqb` 指定大容量磁盘。已有数据时，选包含 `community` 和 `data_all` 的上级目录。该命令只更新路径，文件仍在原处。[目录设置](resources/docs/commands/config/README.md)
+
+**Python 3.10 及以上**
+
+在已激活的 Python 环境里安装 wheel。后续可以用 `wqb upgrade` 更新。[其他版本](https://github.com/untuitivist/wqb_cli/releases) · [更新说明](resources/docs/commands/upgrade/README.md)
+
+```shell
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb_cli-0.7.0-py3-none-any.whl
+wqb --version
+```
 
 ## 常用命令
 
@@ -123,7 +131,7 @@ wqb sqlitesimu          init enqueue run resume status cancel export template-va
 
 ## 登录，查一个字段
 
-把邮箱换成 BRAIN 登录邮箱。预览版的第二条命令会提示输入密码，保存在系统密钥环里。使用 0.6.3 时，把它换成 `python -m keyring set wqb-cli you@example.com`。
+把邮箱换成 BRAIN 登录邮箱。第二条命令会提示输入密码，并保存在系统密钥环里。
 
 ```powershell
 wqb config set auth.email you@example.com
@@ -181,7 +189,7 @@ wqb sqlitesimu export $runId --db runs.sqlite3 --output batch.json
 
 ## 查字段用过几次，接着做上次的实验
 
-预览版可以把本账号的 ACTIVE Alpha 同步到本地。第一次指定起始日期，以后直接运行 `wqb alpha os-sync`。用 `--full` 复核历史状态。
+第一次同步本账号的 ACTIVE Alpha 时指定起始日期，以后直接运行 `wqb alpha os-sync`。用 `--full` 复核历史状态。
 
 ```powershell
 wqb alpha os-sync --since 2026-10-01
@@ -210,7 +218,7 @@ wqb sqlitecom search "workflow" --sort votes --sqlite forum.sqlite3
 
 在单独的开发环境里，从仓库根目录运行 `python -m pip install ".[dev]"`。测试源码时，在仓库的上一级目录运行 `python -m unittest discover -s wqb_cli/tests`。
 
-在 Windows x64 上使用 Python 3.13 和 npm 构建预览包。先运行 `python scripts/build_release.py --outdir dist/rc1`，再运行 `python scripts/build_npm.py dist/rc1/wqb_cli-0.7.0rc1-py3-none-any.whl`。两个包都在 `dist/rc1`。
+用 `python scripts/build_release.py --outdir dist/0.7.0` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.0/wqb_cli-0.7.0-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
 
 [命令文档](resources/docs/commands/README.md) · [研究流程](workflows/README.md) · [更新记录](CHANGELOG.md)
 

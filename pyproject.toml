@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wqb-cli"
-version = "0.7.0rc1"
+version = "0.7.0"
 description = "Command-line tools for WorldQuant BRAIN data, simulations and Alpha analysis."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 authors = [
     { name = "wiz" },
 ]
@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["build>=1.2", "setuptools>=78.1.1", "wheel>=0.45.1", "pytest>=8", "pip-audit>=2.7"]
+dev = ["build>=1.2", "setuptools>=78.1.1", "wheel>=0.45.1", "pytest>=8", "pip-audit>=2.7", "tomli>=2; python_version < '3.11'"]
 
 [project.scripts]
 wqb = "wqb_cli.cli:main"

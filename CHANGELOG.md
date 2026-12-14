@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.7.0rc1 - 2026-12-14
+## 0.7.0 - 2026-12-14
 
-- Install the Windows x64 build with npm and choose where to keep local data with `wqb config set paths.data_dir`.
+- Install the Windows x64 or Linux x64 (glibc 2.34+) build with npm. Both include Python. Choose a data directory with `wqb config set paths.data_dir`.
+- The Python wheel now supports Python 3.10 and later.
 - Sync ACTIVE Alphas and look up field usage by submission quarter, region and delay.
 - Save research plans and resume from a checkpoint. Plans can use local files, Wind evidence, model routes, SQLite simulations and decay optimization.
 - Parse simulation IDs from the URL path and report partial Alpha reports as incomplete. Split SQLite migrations and candidate identity out of the simulation store.

@@ -58,7 +58,7 @@ def _fetch_slice(client: WqbClient, filters: dict, start: datetime, end: datetim
             settings = row.get("settings") or {}
             if any(settings.get(key.split(".")[1]) != value for key, value in filters.items()):
                 raise ValueError("BRAIN returned an Alpha outside the requested region or delay")
-            submitted = datetime.fromisoformat(row["dateSubmitted"]).astimezone(_EASTERN)
+            submitted = datetime.fromisoformat(row["dateSubmitted"].replace("Z", "+00:00")).astimezone(_EASTERN)
             if submitted < start - timedelta(seconds=1) or submitted >= end:
                 raise ValueError("BRAIN returned an Alpha outside the submission window")
             if row["id"] in seen:

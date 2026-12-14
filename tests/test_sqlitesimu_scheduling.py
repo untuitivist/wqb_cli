@@ -6,6 +6,7 @@ import unittest
 from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from importlib import import_module
 import random
 from typing import Any
 from unittest.mock import patch
@@ -47,13 +48,14 @@ class FailingCandidateGateway(SuccessfulGateway):
 class SchedulingTests(unittest.TestCase):
     def test_cli_does_not_resend_accepted_work_without_an_explicit_opt_in(self) -> None:
         self.assertIsNone(RuntimePolicy().resend_interval_seconds)
+        module = import_module("wqb_cli.sqlitesimu.plugin")
         for arguments, interval in [([], None), (["--resend-seconds", "10"], 10),
                                     (["--resend-seconds", "10", "--no-resend"], None)]:
             with self.subTest(arguments=arguments):
                 parser = argparse.ArgumentParser()
                 _add_runtime_arguments(parser)
-                with patch("wqb_cli.sqlitesimu.plugin.WqbApiGateway"), \
-                     patch("wqb_cli.sqlitesimu.plugin.SqliteSimuRuntime") as runtime:
+                with patch.object(module, "WqbApiGateway"), \
+                     patch.object(module, "SqliteSimuRuntime") as runtime:
                     _run(None, None, "run-test", parser.parse_args(arguments))
                     self.assertEqual(runtime.call_args.kwargs["policy"].resend_interval_seconds, interval)
                     runtime.return_value.run.assert_called_once_with("run-test", max_runtime_seconds=None)

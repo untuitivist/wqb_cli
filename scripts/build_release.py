@@ -7,10 +7,14 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-import tomllib
 from email.parser import BytesParser
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]

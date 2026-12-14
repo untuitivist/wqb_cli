@@ -13,42 +13,50 @@ English · [简体中文](README_CN.md)
 ### Copy this prompt to your agent
 
 ```text
-Install the Windows x64 build of wqb-cli from https://github.com/untuitivist/wqb_cli
-
-Check for Node.js and npm. Use the wqb-cli-*.tgz package with bundled Python.
-Use the file I provide or look in the project's dist directory and GitHub Releases.
-If you can't find it, ask me for the package.
+Install wqb-cli from https://github.com/untuitivist/wqb_cli/releases/latest
+Check the OS, CPU architecture, Node.js and npm. Choose the asset ending in win32-x64.tgz
+for Windows x64 or linux-x64.tgz for Linux x64 with glibc 2.34 or later.
+Run npm install -g with the asset URL. On other platforms, install the wheel in a Python 3.10+ virtual environment.
 On a fresh install, ask where to store the program and data. On upgrade, reuse my settings and databases.
-Install the file with npm install -g. For a custom directory, use --prefix and add it to my user Path.
+For a custom npm prefix, use --prefix and add the prefix on Windows or its bin directory on Linux to PATH.
 Set the data root with wqb config set paths.data_dir. For existing data, use the parent of community and data_all.
-
-In a new PowerShell window, run Get-Command wqb, wqb --version and wqb config paths.
+Run wqb --version and wqb config paths in a new terminal.
 Report the executable location, version and database paths.
 ```
 
 ### Manual installation
 
-**Windows x64 preview** includes its Python runtime. With Node.js and npm installed, open PowerShell in the folder containing the `.tgz`. This example puts the program on `D:` and the forum database, Scope files and simulations on `E:`.
+Both npm packages include Python and its dependencies. With Node.js and npm installed, run the commands for your platform.
+
+**Windows x64 · PowerShell**
 
 ```powershell
-npm install -g --prefix D:\Apps\wqb .\wqb-cli-0.7.0-rc.1.tgz
-$env:Path = "D:\Apps\wqb;$env:Path"
-wqb config set paths.data_dir E:\WQB
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-win32-x64.tgz
+wqb --version
 wqb config paths
 ```
 
-Add `D:\Apps\wqb` to your user `Path` for future terminals. To reuse existing data, point `paths.data_dir` at the parent of `community` and `data_all`. This setting only changes where the CLI looks. Install each new `.tgz` with the same `--prefix`. [Directory settings](resources/docs/commands/config/README.md)
+**Linux x64 · glibc 2.34 or later**
 
-**Stable Python release** requires Python 3.11 or later. These examples use an existing Conda environment named `WQBRAIN`. [All releases](https://github.com/untuitivist/wqb_cli/releases)
-
-```powershell
-conda activate WQBRAIN
-$version = "0.6.3"
-python -m pip install "https://github.com/untuitivist/wqb_cli/releases/download/v$version/wqb_cli-$version-py3-none-any.whl"
+```bash
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-linux-x64.tgz
+export PATH="$HOME/.local/bin:$PATH"
 wqb --version
+wqb config paths
 ```
 
-You can now run `wqb` from your research directory whenever the environment is active. Use `wqb upgrade --check` to check for an update and `wqb upgrade` to install it. [Upgrade options](resources/docs/commands/upgrade/README.md)
+On Linux, add the `export PATH` line to your shell profile. To choose a Windows install directory, add `--prefix D:\Apps\wqb` after `-g` and put that directory on your user `Path`. To upgrade, use the same prefix with the new `.tgz` URL.
+
+Data defaults to `~/.wqb`. To use another drive, run `wqb config set paths.data_dir E:\WQB` or `wqb config set paths.data_dir /data/wqb`. To reuse existing data, select the parent of `community` and `data_all`. Changing the setting leaves files in place. [Directory settings](resources/docs/commands/config/README.md)
+
+**Python 3.10 or later**
+
+Install the wheel in your active Python environment. Use `wqb upgrade` for subsequent updates. [All releases](https://github.com/untuitivist/wqb_cli/releases) · [Upgrade options](resources/docs/commands/upgrade/README.md)
+
+```shell
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb_cli-0.7.0-py3-none-any.whl
+wqb --version
+```
 
 ## Common commands
 
@@ -124,7 +132,7 @@ wqb sqlitesimu          init enqueue run resume status cancel export template-va
 
 ## Sign in and look up a field
 
-Use your BRAIN email address. The preview prompts for your password and saves it in the system keyring. On 0.6.3, replace the second command with `python -m keyring set wqb-cli you@example.com`.
+Use your BRAIN email address. The second command prompts for your password and saves it in the system keyring.
 
 ```powershell
 wqb config set auth.email you@example.com
@@ -182,7 +190,7 @@ wqb sqlitesimu export $runId --db runs.sqlite3 --output batch.json
 
 ## Check field usage and resume an experiment
 
-The preview can save your ACTIVE Alphas locally. Choose a starting date on the first run, then use `wqb alpha os-sync` for updates. Add `--full` to reconcile older records.
+Choose a starting date to save your ACTIVE Alphas locally, then use `wqb alpha os-sync` for updates. Add `--full` to reconcile older records.
 
 ```powershell
 wqb alpha os-sync --since 2026-10-01
@@ -211,7 +219,7 @@ wqb sqlitecom search "workflow" --sort votes --sqlite forum.sqlite3
 
 In a separate development environment, run `python -m pip install ".[dev]"` from the repository root. To test the checkout, run `python -m unittest discover -s wqb_cli/tests` from its parent directory.
 
-To build the preview on Windows x64 with Python 3.13 and npm, run `python scripts/build_release.py --outdir dist/rc1` followed by `python scripts/build_npm.py dist/rc1/wqb_cli-0.7.0rc1-py3-none-any.whl`. Both packages land in `dist/rc1`.
+Build the wheel with `python scripts/build_release.py --outdir dist/0.7.0`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.0/wqb_cli-0.7.0-py3-none-any.whl`. The `.tgz` lands beside the wheel.
 
 [Command reference](resources/docs/commands/README.md) · [Research workflows](workflows/README.md) · [Changelog](CHANGELOG.md)
 

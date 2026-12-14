@@ -5,8 +5,9 @@ const { spawnSync } = require("node:child_process");
 const { homedir } = require("node:os");
 const { join } = require("node:path");
 
-const python = join(__dirname, "runtime", "python.exe");
-const args = ["-B", "-X", "utf8", "-m", "wqb_cli", ...process.argv.slice(2)];
+const executable = process.platform === "win32" ? "python.exe" : "bin/python3.13";
+const python = join(__dirname, "runtime", executable);
+const args = ["-I", "-B", "-X", "utf8", "-m", "wqb_cli", ...process.argv.slice(2)];
 const result = spawnSync(python, args, {
   stdio: "inherit",
   env: {

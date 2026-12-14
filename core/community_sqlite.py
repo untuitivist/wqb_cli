@@ -262,6 +262,9 @@ def query_storage(path: Path, sql: str, *, parameters: dict[str, Any] | list[Any
         cursor = connection.execute(sql, parameters if parameters is not None else {})
         rows = cursor.fetchmany(max_rows + 1)
         return {"ok": True, "sqlite_path": str(path), "columns": [column[0] for column in cursor.description or []], "rows": [list(row) for row in rows[:max_rows]], "row_count": min(len(rows), max_rows), "truncated": len(rows) > max_rows, "read_only": True}
+    except sqlite3.Warning as error:
+        # Python 3.10 reports multiple statements as a Warning.
+        raise sqlite3.ProgrammingError(str(error)) from error
     finally:
         connection.close()
 

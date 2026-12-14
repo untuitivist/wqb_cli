@@ -2,12 +2,17 @@ from __future__ import annotations
 
 import json
 import re
-import tomllib
+import sys
 import unittest
 from pathlib import Path
 
 import wqb_cli
 from packaging.version import Version
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,7 +28,8 @@ class VersionTests(unittest.TestCase):
 
         for readme_name in ("README.md", "README_CN.md"):
             readme = (REPO_ROOT / readme_name).read_text(encoding="utf-8")
-            self.assertIn(f'wqb-cli-{npm["version"]}.tgz', readme)
+            for platform in ("win32", "linux"):
+                self.assertIn(f'wqb-cli-{npm["version"]}-{platform}-x64.tgz', readme)
             self.assertIn("https://github.com/untuitivist/wqb_cli/releases", readme)
 
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")

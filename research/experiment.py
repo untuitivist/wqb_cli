@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
@@ -166,7 +166,7 @@ def _save(conn: sqlite3.Connection, run: str, step: dict, result: dict | None) -
             INSERT INTO research_steps VALUES (?,?,?,?,?,?)
             ON CONFLICT(run,name) DO UPDATE SET state=excluded.state, result=excluded.result, updated=excluded.updated
         """,
-            (run, step["id"], step["kind"], state, payload, datetime.now(UTC).isoformat()),
+            (run, step["id"], step["kind"], state, payload, datetime.now(timezone.utc).isoformat()),
         )
 
 

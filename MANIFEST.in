@@ -2,7 +2,10 @@ include README.md
 include README_CN.md
 include CHANGELOG.md
 include LICENSE
+include docs/assets/wqb_cli_logo.png
+include docs/simulation-recovery.md
 recursive-include resources/api_inventory *.json *.md *.txt *.html
+prune resources/api_inventory/_raw
 recursive-include resources/community_api *.json *.md
 recursive-include resources/help_center_api *.json *.md
 recursive-include resources/docs *.md *.json *.sql

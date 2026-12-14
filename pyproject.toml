@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wqb-cli"
 version = "0.6.3"
-description = "Agent-first WorldQuant BRAIN CLI with durable batch simulations and template-family workflows."
+description = "Command-line tools for WorldQuant BRAIN data, simulations and Alpha analysis."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
@@ -58,6 +58,9 @@ wqb_cli = [
     "workflows/*.md",
     "workflows/**/*.md",
 ]
+
+[tool.setuptools.exclude-package-data]
+wqb_cli = ["resources/api_inventory/_raw/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

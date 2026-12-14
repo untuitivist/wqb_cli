@@ -6,12 +6,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .paths import PACKAGE_ROOT, REPO_ROOT, RESOURCES_ROOT
 
-PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-REPO_ROOT = PACKAGE_ROOT.parent
 DEFAULT_REGISTRY_PATHS = [
-    PACKAGE_ROOT / "resources" / "api_inventory" / "api_inventory_complete.json",
-    PACKAGE_ROOT / "resources" / "api_inventory" / "api_inventory.json",
+    RESOURCES_ROOT / "api_inventory" / "api_inventory_complete.json",
+    RESOURCES_ROOT / "api_inventory" / "api_inventory.json",
     PACKAGE_ROOT / "api_inventory" / "api_inventory_complete.json",
     PACKAGE_ROOT / "api_inventory" / "api_inventory.json",
     REPO_ROOT / "api_inventory" / "api_inventory_complete.json",

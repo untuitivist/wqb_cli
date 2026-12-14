@@ -18,4 +18,6 @@ sync resumes saved pages and unfinished post/comment work automatically. --max-p
 
 Completed boundaries advance only after selected posts and all fetched comments are stored. A writer lock prevents overlapping sync/import processes. Short SQLite transactions leave read-only research access available between writes. Failed work remains pending. Remote omissions/deletions are not interpreted as instructions to delete stored history or documentation.
 
-Plugin JSON/WQCS imports remain supported and merge into existing tables. The legacy names forum_communities/forum_topics/forum_comments are retained for SQL compatibility. Source timestamps, original HTML, API metadata, author labels, sync receipts and existing full-text indexes remain available.
+`sqlitecom import` merges a WebDataScope JSON or WQCS export into the selected database. By default it picks the newest `WQPCommunityState_*.json` or `WQPCommunityState_*.wqcs` in the package's `local/community/` directory or your `Downloads` folder. Use `--source` to select a specific file anywhere on disk.
+
+The tables `forum_communities`, `forum_topics` and `forum_comments` retain source timestamps, HTML, API metadata and author labels.

@@ -2,6 +2,7 @@ include README.md
 include README_CN.md
 include CHANGELOG.md
 include LICENSE
+include npm/package.json npm/wqb.js scripts/build_npm.py
 include docs/assets/wqb_cli_logo.png
 include docs/simulation-recovery.md
 recursive-include resources/api_inventory *.json *.md *.txt *.html

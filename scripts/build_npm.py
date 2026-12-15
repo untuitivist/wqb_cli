@@ -75,7 +75,7 @@ def build(wheel: Path, embedded: Path | None, dependencies: Path | None) -> None
     with tempfile.TemporaryDirectory(prefix="wqb-npm-") as temp:
         package = Path(temp) / "package"
         package.mkdir()
-        for name in ("npm/wqb.js", "LICENSE"):
+        for name in ("npm/wqb.js", "npm/launch.py", "LICENSE"):
             shutil.copy(ROOT / name, package)
         manifest["os"] = [sys.platform]
         if sys.platform == "linux":
@@ -109,7 +109,7 @@ def build(wheel: Path, embedded: Path | None, dependencies: Path | None) -> None
                 "-I",
                 "-B",
                 "-c",
-                "import pandas, msgpack, keyring, wqb_cli; print(wqb_cli.__version__)",
+                "import pandas, msgpack, keyring, wqb_cli.core.deployment; print(wqb_cli.__version__)",
             ],
             check=True,
         )

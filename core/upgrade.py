@@ -241,7 +241,7 @@ def _install(wheel: Path, version: str) -> dict[str, Any]:
     if installed.returncode:
         raise UpgradeError("installation_failed", "pip did not complete successfully; inspect the installer output before retrying", installer=evidence)
     probe = subprocess.run(
-        [sys.executable, "-I", "-c", "import json, wqb_cli; from importlib.metadata import version; "
+        [sys.executable, "-I", "-c", "import json, wqb_cli.cli; from importlib.metadata import version; "
          "print(json.dumps({'runtime': wqb_cli.__version__, 'metadata': version('wqb-cli'), 'module': wqb_cli.__file__}))"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, check=False,
     )
@@ -338,14 +338,14 @@ def _save_receipt(path: Path, result: dict[str, Any]) -> None:
     staged.replace(path)
 
 
-def _start_windows_job(wheel: Path, version: str, digest: str, result: dict[str, Any], output: str | None) -> dict[str, Any]:
-    directory = wheel.parent
+def _start_windows_job(wheel: Path | None, version: str, digest: str | None, result: dict[str, Any], output: str | None) -> dict[str, Any]:
+    directory = wheel.parent if wheel else Path(tempfile.mkdtemp(prefix="wqb-upgrade-"))
     job_path = directory / "job.json"
     receipt = directory / "result.json"
     log = directory / "install.log"
     pending = {**result, "status": "upgrade_started", "installed": False, "sha256": digest,
                "status_path": str(receipt), "log_path": str(log)}
-    job = {"wheel": str(wheel), "version": version, "sha256": digest, "launcher_pid": _launcher_pid(),
+    job = {"wheel": str(wheel) if wheel else None, "version": version, "sha256": digest, "launcher_pid": _launcher_pid(),
            "result": pending, "output": str(Path(output).resolve()) if output else None}
     job_path.write_text(json.dumps(job), encoding="utf-8")
     _save_receipt(receipt, pending)
@@ -374,15 +374,18 @@ def _apply_job(job_path: Path) -> int:
             raise UpgradeError("launcher_exit_timed_out", "The Windows launcher did not exit; no installation was attempted")
         pending = json.loads(receipt.read_text(encoding="utf-8"))
         version = release_version(job["version"])
-        wheel = Path(job["wheel"]).resolve()
-        if wheel.parent != job_path.parent.resolve() or wheel.name != f"wqb_cli-{version}-py3-none-any.whl":
-            raise UpgradeError("invalid_upgrade_job", "The upgrade job does not reference its verified wheel")
-        if hashlib.sha256(wheel.read_bytes()).hexdigest() != job["sha256"]:
-            raise UpgradeError("wheel_checksum_mismatch", "The staged upgrade wheel changed; nothing was installed")
+        wheel = Path(job["wheel"]).resolve() if job["wheel"] else None
+        if wheel:
+            if wheel.parent != job_path.parent.resolve() or wheel.name != f"wqb_cli-{version}-py3-none-any.whl":
+                raise UpgradeError("invalid_upgrade_job", "The upgrade job does not reference its verified wheel")
+            if hashlib.sha256(wheel.read_bytes()).hexdigest() != job["sha256"]:
+                raise UpgradeError("wheel_checksum_mismatch", "The staged upgrade wheel changed; nothing was installed")
+            _wheel_requirements(wheel, version)
         _environment()
-        _wheel_requirements(wheel, version)
-        installed = _install(wheel, version)
-        result = {**pending, "ok": True, "status": "updated", "installed": True, **installed}
+        if pending.get("current_version", __version__) != __version__:
+            raise UpgradeError("installation_changed", "The installation changed. Run wqb upgrade again.")
+        installed = _deploy(version, wheel, job["sha256"])
+        result = {**pending, "ok": True, **installed}
     except UpgradeError as error:
         result = {**pending, **error.as_dict(), "status": "failed", "installed": False}
     except Exception as error:
@@ -413,24 +416,52 @@ def upgrade_status(path: str, *, wait: bool = False) -> dict[str, Any]:
     return result
 
 
+def _deploy(version: str, wheel: Path | None, digest: str | None) -> dict[str, Any]:
+    from .deployment import Deployment
+
+    receipt = Deployment().apply(version, wheel, digest)
+    return {"status": "updated" if wheel else "rolled_back", "installed": True, **receipt}
+
+
 def upgrade(*, target_version: str | None = None, check: bool = False, dry_run: bool = False,
-            reinstall: bool = False, allow_downgrade: bool = False, output: str | None = None) -> dict[str, Any]:
+            reinstall: bool = False, allow_downgrade: bool = False, output: str | None = None,
+            rollback: bool = False) -> dict[str, Any]:
+    npm = os.environ.get("WQB_INSTALLER") == "npm"
+    running = os.environ.get("WQB_ACTIVE_VERSION", __version__) if npm else __version__
+    result = {"ok": True, "current_version": running, "python": sys.executable, "check": check, "dry_run": dry_run}
+    if rollback:
+        from .deployment import Deployment
+
+        if target_version or reinstall or allow_downgrade:
+            raise UpgradeError("invalid_upgrade_options", "--rollback selects the previous local version")
+        deployment = Deployment()
+        previous = deployment.status()["previous"]
+        if not previous:
+            raise UpgradeError("no_previous_version", "No previous installation is available")
+        version = deployment.version(previous)
+        result.update(target_version=version, rollback=True)
+        if check or dry_run:
+            return {**result, "status": "rollback_available" if check else "planned", "installed": False}
+        if not npm:
+            _environment()
+            if _windows_launcher():
+                return _start_windows_job(None, version, None, result, output)
+        return {**result, **_deploy(version, None, None)}
     target = release_version(target_version) if target_version is not None else None
     with requests.Session() as session:
         session.auth = GitHubAuth(_github_token())
         session.headers.update({"User-Agent": f"wqb-cli/{__version__}", "Accept": "application/vnd.github+json",
                                 "Accept-Encoding": "identity"})
         release = _release(session, target)
-        current = Version(__version__)
+        current = Version(running)
         selected = Version(release["version"])
-        result = {"ok": True, "current_version": __version__, "target_version": release["version"],
-                  "release_url": release["url"], "python": sys.executable, "check": check, "dry_run": dry_run}
+        result.update(target_version=release["version"], release_url=release["url"])
         if selected < current:
             if target is None:
                 return {**result, "status": "installed_newer_than_latest", "update_available": False}
             if not allow_downgrade:
                 raise UpgradeError("downgrade_blocked", "An explicit older version requires --allow-downgrade",
-                                   current_version=__version__, target_version=release["version"])
+                                   current_version=running, target_version=release["version"])
         if selected == current and not reinstall:
             return {**result, "status": "up_to_date", "update_available": False}
         result.update({"update_available": selected > current, "wheel_url": release["wheel"]["browser_download_url"],
@@ -438,15 +469,16 @@ def upgrade(*, target_version: str | None = None, check: bool = False, dry_run: 
         if check or dry_run:
             status = "update_available" if selected > current else "reinstall_available" if selected == current else "downgrade_available"
             return {**result, "status": status if check else "planned", "installed": False}
-        _environment()
-        if _windows_launcher():
+        if not npm:
+            _environment()
+        if not npm and _windows_launcher():
             directory = Path(tempfile.mkdtemp(prefix="wqb-upgrade-"))
             wheel, digest = _verified_wheel(session, release, directory)
             return _start_windows_job(wheel, release["version"], digest, result, output)
         with tempfile.TemporaryDirectory(prefix="wqb-upgrade-") as temporary:
             wheel, digest = _verified_wheel(session, release, Path(temporary))
-            installed = _install(wheel, release["version"])
-        return {**result, "status": "updated", "installed": True, "sha256": digest, **installed}
+            installed = _deploy(release["version"], wheel, digest)
+        return {**result, "sha256": digest, **installed}
 
 
 if __name__ == "__main__":

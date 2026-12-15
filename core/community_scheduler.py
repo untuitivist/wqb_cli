@@ -16,7 +16,12 @@ def _worker() -> list[str]:
     if sys.platform == "win32" and python.with_name("pythonw.exe").is_file():
         python = python.with_name("pythonw.exe")
     flags = ["-I"] if sys.flags.isolated else []
-    return [str(python), *flags, "-B", "-X", "utf8", "-m", "wqb_cli.core.community_auto_sync"]
+    launcher = str(Path(os.environ["WQB_NPM_ROOT"]) / "launch.py") if "WQB_NPM_ROOT" in os.environ else "-m"
+    return [str(python), *flags, "-B", "-X", "utf8", launcher, "wqb_cli.core.community_auto_sync"]
+
+
+def _working_directory() -> str:
+    return os.environ.get("WQB_NPM_ROOT") or str(Path(__file__).resolve().parents[2])
 
 
 def _run(command: list[str], **env: str) -> str:
@@ -71,7 +76,7 @@ def _windows(action: str, plan: dict) -> bool:
         ["powershell.exe", "-NoProfile", "-Command", _WINDOWS],
         WQB_ACTION=action, WQB_EXE=executable, WQB_ARGS=subprocess.list2cmdline(arguments),
         WQB_UNATTENDED="1" if plan.get("unattended") else "0",
-        WQB_CWD=str(Path(__file__).resolve().parents[2]), WQB_AT=plan.get("at") or "",
+        WQB_CWD=_working_directory(), WQB_AT=plan.get("at") or "",
         WQB_MINUTES=str(plan.get("minutes") or ""), WQB_START=start.strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
     return state in {"Ready", "Running", "Queued"}
@@ -121,7 +126,7 @@ def _linux(action: str, plan: dict) -> bool:
             raise RuntimeError("For sync before sign-in, run 'loginctl enable-linger' for your user, then retry")
     directory.mkdir(parents=True, exist_ok=True)
     command = " ".join(map(_quote, _worker()))
-    cwd = str(Path(__file__).resolve().parents[2]).replace("%", "%%")
+    cwd = _working_directory().replace("%", "%%")
     files = {
         service: f"[Service]\nType=oneshot\nWorkingDirectory={cwd}\nExecStart={command}\n",
         timer: (f"[Timer]\nOnCalendar={_calendar(plan)}\nOnStartupSec=30s\n"

@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -15,6 +17,7 @@ import requests
 
 from wqb_cli.cli import build_parser
 from wqb_cli.commands.upgrade import handle_upgrade
+from wqb_cli.core.deployment import Deployment
 from wqb_cli.core.upgrade import (
     API_ROOT, RELEASE_ROOT, GitHubAuth, UpgradeError, _apply_job, _environment, _fetch, _github_token, _install,
     _wheel_requirements, _windows_launcher, release_version, upgrade, upgrade_status,
@@ -115,12 +118,13 @@ class UpgradeTests(unittest.TestCase):
     def test_verified_bytes_are_installed_only_after_checks_pass(self) -> None:
         _, _, wheel_bytes = self.fixture()
 
-        def installed(wheel, version):
+        def installed(version, wheel, digest):
             self.assertEqual(wheel.read_bytes(), wheel_bytes)
+            self.assertEqual(digest, hashlib.sha256(wheel_bytes).hexdigest())
             self.assertEqual(version, "0.6.4")
-            return {"verification": {"runtime": version}}
+            return {"status": "updated", "verification": {"runtime": version}}
 
-        with patch("wqb_cli.core.upgrade._environment") as environment, patch("wqb_cli.core.upgrade._install", side_effect=installed) as install:
+        with patch("wqb_cli.core.upgrade._environment") as environment, patch("wqb_cli.core.upgrade._deploy", side_effect=installed) as install:
             result = upgrade()
         self.assertEqual(result["status"], "updated")
         self.assertEqual(result["sha256"], hashlib.sha256(wheel_bytes).hexdigest())
@@ -334,7 +338,7 @@ class UpgradeJobTests(unittest.TestCase):
                 job_path.write_text(json.dumps(job), encoding="utf-8")
                 (directory / "result.json").write_text('{"ok":true,"status":"upgrade_started","installed":false,"job_pid":456}', encoding="utf-8")
                 with patch("wqb_cli.core.upgrade._wait_process", return_value=True), \
-                        patch("wqb_cli.core.upgrade._environment"), patch("wqb_cli.core.upgrade._install", return_value={"verification": {"runtime": "0.6.4"}}) as install:
+                        patch("wqb_cli.core.upgrade._environment"), patch("wqb_cli.core.upgrade._deploy", return_value={"status": "updated", "installed": True}) as install:
                     code = _apply_job(job_path)
                 result = json.loads((directory / "result.json").read_text(encoding="utf-8"))
                 self.assertEqual(result, json.loads((directory / "output.json").read_text(encoding="utf-8")))
@@ -368,6 +372,56 @@ class UpgradeJobTests(unittest.TestCase):
                 result = upgrade_status(str(receipt), wait=True)
             self.assertFalse(result["ok"])
             self.assertEqual(result["reason"], "upgrade_job_ended_without_receipt")
+
+
+class ReleaseKitTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="wqb deployments ")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        env = patch.dict(os.environ, WQB_INSTALLER="npm", WQB_NPM_ROOT=str(self.root))
+        env.start()
+        self.addCleanup(env.stop)
+        shutil.copy(Path(__file__).resolve().parents[1] / "npm/launch.py", self.root)
+        (self.root / "package.json").write_text('{"version":"0.7.0"}', encoding="utf-8")
+        self.app = Deployment()
+
+    def install(self, version, *, broken=False):
+        wheel = self.root / "test.whl"
+        with ZipFile(wheel, "w") as archive:
+            archive.writestr("wqb_cli/__init__.py", "")
+            archive.writestr("wqb_cli/__main__.py", "raise SystemExit(1)" if broken else f"print('wqb {version}')")
+        return self.app.apply(version, wheel, hashlib.sha256(wheel.read_bytes()).hexdigest())
+
+    def test_failed_health_check_and_interruption_restore_last_working_version(self):
+        self.install("0.8.0")
+        before = self.app.status()
+        with self.assertRaisesRegex(UpgradeError, "Restored"):
+            self.install("0.9.0", broken=True)
+        self.assertEqual(self.app.status(), before)
+        self.app.save(dict(before, pending="v0.9.0"))
+        self.install("0.8.1")
+        with patch("wqb_cli.core.upgrade.requests.Session") as network:
+            self.assertEqual(upgrade(rollback=True, dry_run=True)["target_version"], "0.8.0")
+            self.assertEqual(upgrade(rollback=True)["status"], "rolled_back")
+            network.assert_not_called()
+        self.assertEqual(self.app.status(), {"current": "v0.8.0", "previous": "v0.8.1", "pending": None})
+
+    def test_rollback_without_an_install_is_offline_and_does_not_create_files(self):
+        with self.assertRaises(UpgradeError) as caught:
+            upgrade(rollback=True)
+        self.assertEqual(caught.exception.reason, "no_previous_version")
+        self.assertFalse(self.app.root.exists())
+
+    def test_external_pip_install_starts_a_new_history_but_preserves_interrupted_switches(self):
+        self.app.npm = False
+        self.app.root.mkdir()
+        state = {"current": "v0.7.0", "previous": "v0.7.1", "pending": None}
+        self.app.save(state)
+        with patch("wqb_cli.core.deployment.metadata.version", return_value="0.7.1"):
+            self.assertIsNone(self.app.status()["previous"])
+            self.app.save(dict(state, pending="v0.7.1"))
+            self.assertEqual(self.app.status(), dict(state, pending="v0.7.1"))
 
 
 if __name__ == "__main__":

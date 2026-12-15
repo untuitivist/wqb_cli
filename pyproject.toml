@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wqb-cli"
-version = "0.7.1"
+version = "0.7.2"
 description = "Command-line tools for WorldQuant BRAIN data, simulations and Alpha analysis."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -44,6 +44,8 @@ wqb_cli = "."
 
 [tool.setuptools.package-data]
 wqb_cli = [
+    "third-parties/release-kit/releasekit.py",
+    "third-parties/release-kit/distribution.py",
     "resources/api_inventory/**/*.json",
     "resources/api_inventory/**/*.md",
     "resources/api_inventory/**/*.txt",

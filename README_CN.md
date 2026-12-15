@@ -54,7 +54,7 @@ Linux x64（glibc 2.34 及以上）选 linux-x64.tgz，用 npm install -g 加安
 **Windows x64 · PowerShell**
 
 ```powershell
-npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-win32-x64.tgz
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb-cli-0.7.2-win32-x64.tgz
 wqb --version
 wqb config paths
 ```
@@ -62,24 +62,39 @@ wqb config paths
 **Linux x64 · glibc 2.34 及以上**
 
 ```bash
-npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-linux-x64.tgz
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb-cli-0.7.2-linux-x64.tgz
 export PATH="$HOME/.local/bin:$PATH"
 wqb --version
 wqb config paths
 ```
 
-在 Linux 上可将 `export PATH` 这一行写进 shell 启动文件。Windows 上若想指定程序目录，在 `-g` 后加 `--prefix D:\Apps\wqb`，再把该目录加入用户 `Path`。升级时用相同的安装目录和新版 `.tgz` 地址。
+在 Linux 上可将 `export PATH` 这一行写进 shell 启动文件。Windows 上若想指定程序目录，在 `-g` 后加 `--prefix D:\Apps\wqb`，再把该目录加入用户 `Path`。
 
 默认数据放在 `~/.wqb`。用 `wqb config set paths.data_dir E:\WQB` 或 `wqb config set paths.data_dir /data/wqb` 指定大容量磁盘。已有数据时，选包含 `community` 和 `data_all` 的上级目录。该命令只更新路径，文件仍在原处。[目录设置](resources/docs/commands/config/README.md)
 
 **Python 3.10 及以上**
 
-在已激活的 Python 环境里安装 wheel。后续可以用 `wqb upgrade` 更新。[其他版本](https://github.com/untuitivist/wqb_cli/releases) · [更新说明](resources/docs/commands/upgrade/README.md)
+在已激活的 Python 环境里安装 wheel。[其他版本](https://github.com/untuitivist/wqb_cli/releases)
 
 ```shell
-python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb_cli-0.7.1-py3-none-any.whl
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb_cli-0.7.2-py3-none-any.whl
 wqb --version
 ```
+
+### 更新和回滚
+
+从 npm 版 0.7.0 或 0.7.1 升级时，先按上面的命令把 0.7.2 装到原来的目录。若在 0.7.1 开过论坛定时同步，用原参数再执行一次 `wqb community auto-sync on`，让任务跟随以后切换的版本。
+
+从 0.7.2 起，npm 和 Python 安装都能用 `wqb upgrade` 更新。每次更新后，Release Kit 会在本机保留上一个版本。
+
+```shell
+wqb upgrade --check
+wqb upgrade
+```
+
+需要回退时，运行 `wqb upgrade --rollback`。npm 安装沿用自带的 Python 和依赖。需要更新运行环境时，用原来的 `--prefix` 安装新版 `.tgz`。[更新说明](resources/docs/commands/upgrade/README.md)
+
+从源码开发时，先执行 `git submodule update --init --recursive` 获取 [Release Kit](third-parties/release-kit)。发布包已包含更新所需的代码。
 
 ## 常用命令
 
@@ -147,7 +162,7 @@ wqb user                activity osmosis-summary osmosis-scale-status streak tag
                         consultant-tutorial-patch get user-achievements user-activities
                         user-diversity user-alphas-options user-competitions
                         user-simulation-settings
-wqb upgrade             [--check] [--version VERSION]
+wqb upgrade             [--check] [--version VERSION | --rollback]
 wqb sqlitesimu          init enqueue run resume status cancel export template-validate
                         template-report
 ```
@@ -254,7 +269,7 @@ Windows 任务计划程序和 Linux systemd 用户定时器会保留计划。重
 
 在单独的开发环境里，从仓库根目录运行 `python -m pip install ".[dev]"`。测试源码时，在仓库的上一级目录运行 `python -m unittest discover -s wqb_cli/tests`。
 
-用 `python scripts/build_release.py --outdir dist/0.7.1` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.1/wqb_cli-0.7.1-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
+用 `python scripts/build_release.py --outdir dist/0.7.2` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.2/wqb_cli-0.7.2-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
 
 [命令文档](resources/docs/commands/README.md) · [模板校验与报告](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [更新记录](CHANGELOG.md)
 

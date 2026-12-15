@@ -55,7 +55,7 @@ Both npm packages include Python and its dependencies. With Node.js and npm inst
 **Windows x64 · PowerShell**
 
 ```powershell
-npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-win32-x64.tgz
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb-cli-0.7.2-win32-x64.tgz
 wqb --version
 wqb config paths
 ```
@@ -63,24 +63,39 @@ wqb config paths
 **Linux x64 · glibc 2.34 or later**
 
 ```bash
-npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-linux-x64.tgz
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb-cli-0.7.2-linux-x64.tgz
 export PATH="$HOME/.local/bin:$PATH"
 wqb --version
 wqb config paths
 ```
 
-On Linux, add the `export PATH` line to your shell profile. To choose a Windows install directory, add `--prefix D:\Apps\wqb` after `-g` and put that directory on your user `Path`. To upgrade, use the same prefix with the new `.tgz` URL.
+On Linux, add the `export PATH` line to your shell profile. To choose a Windows install directory, add `--prefix D:\Apps\wqb` after `-g` and put that directory on your user `Path`.
 
 Data defaults to `~/.wqb`. To use another drive, run `wqb config set paths.data_dir E:\WQB` or `wqb config set paths.data_dir /data/wqb`. To reuse existing data, select the parent of `community` and `data_all`. Changing the setting leaves files in place. [Directory settings](resources/docs/commands/config/README.md)
 
 **Python 3.10 or later**
 
-Install the wheel in your active Python environment. Use `wqb upgrade` for subsequent updates. [All releases](https://github.com/untuitivist/wqb_cli/releases) · [Upgrade options](resources/docs/commands/upgrade/README.md)
+Install the wheel in your active Python environment. [All releases](https://github.com/untuitivist/wqb_cli/releases)
 
 ```shell
-python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb_cli-0.7.1-py3-none-any.whl
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb_cli-0.7.2-py3-none-any.whl
 wqb --version
 ```
+
+### Updates and rollback
+
+If you use npm version 0.7.0 or 0.7.1, install 0.7.2 with the commands above and your original prefix. If you scheduled forum syncs in 0.7.1, run `wqb community auto-sync on` once with your original options so the worker follows future updates.
+
+Starting with 0.7.2, both npm and Python installs support `wqb upgrade`. Release Kit keeps the previous version locally after each update.
+
+```shell
+wqb upgrade --check
+wqb upgrade
+```
+
+Run `wqb upgrade --rollback` to restore the previous local version. npm updates reuse the bundled Python and dependencies. To refresh the runtime, install a new `.tgz` with the original `--prefix`. [Upgrade options](resources/docs/commands/upgrade/README.md)
+
+For source development, run `git submodule update --init --recursive` to fetch [Release Kit](third-parties/release-kit). Built distributions include the updater.
 
 ## Common commands
 
@@ -148,7 +163,7 @@ wqb user                activity osmosis-summary osmosis-scale-status streak tag
                         consultant-tutorial-patch get user-achievements user-activities
                         user-diversity user-alphas-options user-competitions
                         user-simulation-settings
-wqb upgrade             [--check] [--version VERSION]
+wqb upgrade             [--check] [--version VERSION | --rollback]
 wqb sqlitesimu          init enqueue run resume status cancel export template-validate
                         template-report
 ```
@@ -255,7 +270,7 @@ Windows Task Scheduler and Linux systemd user timers retain the schedule across 
 
 In a separate development environment, run `python -m pip install ".[dev]"` from the repository root. To test the checkout, run `python -m unittest discover -s wqb_cli/tests` from its parent directory.
 
-Build the wheel with `python scripts/build_release.py --outdir dist/0.7.1`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.1/wqb_cli-0.7.1-py3-none-any.whl`. The `.tgz` lands beside the wheel.
+Build the wheel with `python scripts/build_release.py --outdir dist/0.7.2`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.2/wqb_cli-0.7.2-py3-none-any.whl`. The `.tgz` lands beside the wheel.
 
 [Command reference](resources/docs/commands/README.md) · [Template validation and reports](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [Changelog](CHANGELOG.md)
 

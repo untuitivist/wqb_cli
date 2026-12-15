@@ -8,6 +8,30 @@ English · [简体中文](README_CN.md)
 
 `wqb` is an unofficial command-line client for WorldQuant BRAIN. Search for a field, run a simulation and inspect the resulting Alpha from your terminal. For a batch of expressions, save progress in SQLite and pick up where you left off.
 
+Like a Skill, a CLI supports **progressive disclosure**. Add “Use `wqb` for BRAIN and check `--help` as needed” to your agent's standing instructions. The agent can look up options one step at a time, leaving more context for forum posts and simulation results.
+
+<details>
+<summary>How would an agent pick one post to read from the local forum database?</summary>
+
+Once the forum has been synced, the agent can find the local database commands and check the options for read-only SQL. If it already knows the command, it can go straight to the query.
+
+```shell
+wqb --help
+wqb sqlitecom --help
+wqb sqlitecom sql --help
+```
+
+First fetch just three post IDs and titles. Pick one and replace `POST_ID` with its `topic_id` to read the post and comments.
+
+```shell
+wqb sqlitecom sql --sql "SELECT topic_id, title FROM forum_topics WHERE title LIKE '%workflow%' LIMIT 3"
+wqb sqlitecom get POST_ID
+```
+
+For details on sync checkpoints, `wqb docs show sqlitecom/README.md` opens just that command's guide. For a long thread, add `--output post.json` to `get` and let the agent extract the relevant passages from the file.
+
+</details>
+
 ## Install
 
 ### Copy this prompt to your agent

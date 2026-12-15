@@ -8,6 +8,30 @@
 
 `wqb` 是一个非官方的 WorldQuant BRAIN 命令行工具。你可以在终端里找字段、跑回测、查 Alpha。一次跑几百条表达式时，可以把进度存进 SQLite，中断后接着跑。
 
+CLI 也能像 Skill 一样做**渐进式披露**。在 Agent 的常驻提示词里写一句「操作 BRAIN 时用 `wqb`，需要时逐层查 `--help`」。Agent 做到哪一步，就查那一步的参数，省下上下文来读帖子、分析回测结果。
+
+<details>
+<summary>例子：让 Agent 从本地论坛库里挑一篇帖子读</summary>
+
+假设已经同步过论坛。Agent 先找到本地检索命令，再查只读 SQL 的参数。如果已经知道怎么查，可以直接跳到查询那一步。
+
+```shell
+wqb --help
+wqb sqlitecom --help
+wqb sqlitecom sql --help
+```
+
+先取 3 个帖子 ID 和标题。选中一篇后，把 `POST_ID` 换成对应的 `topic_id`，再读正文和评论。
+
+```shell
+wqb sqlitecom sql --sql "SELECT topic_id, title FROM forum_topics WHERE title LIKE '%workflow%' LIMIT 3"
+wqb sqlitecom get POST_ID
+```
+
+想了解同步断点时，再用 `wqb docs show sqlitecom/README.md` 读这一节文档。遇到长帖，可以给 `get` 加上 `--output post.json`，让 Agent 从文件里提取需要的段落。
+
+</details>
+
 ## 安装
 
 ### 直接复制给 Agent 安装

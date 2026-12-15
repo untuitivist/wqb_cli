@@ -54,8 +54,14 @@ class Deployment(kit.Updater):
 
     def status(self):
         state = super().status()
-        if not state["current"]:
-            state["current"] = "bundled" if self.npm else f"installed-{upgrade.__version__}"
+        if self.npm:
+            state["current"] = state["current"] or "bundled"
+        elif not state["pending"]:
+            # A manual pip install can replace the CLI outside the deployment journal.
+            current = state["current"]
+            installed = metadata.version("wqb-cli") if current else upgrade.__version__
+            if not current or self.version(current) != installed:
+                state.update(current=f"installed-{installed}", previous=None)
         return state
 
     def version(self, tag: str) -> str:
@@ -91,7 +97,7 @@ class Deployment(kit.Updater):
             current = state["current"]
             if self.version(current) != upgrade.__version__:
                 raise upgrade.UpgradeError("installation_changed", "The installation changed. Run wqb upgrade again.")
-            if current.startswith("installed-") and not self.state.exists():
+            if current.startswith("installed-") and not state["previous"]:
                 baseline = self._wheel(current)
                 baseline.parent.mkdir(exist_ok=True)
                 _snapshot(baseline, self.version(current))

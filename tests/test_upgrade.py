@@ -413,6 +413,16 @@ class ReleaseKitTests(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "no_previous_version")
         self.assertFalse(self.app.root.exists())
 
+    def test_external_pip_install_starts_a_new_history_but_preserves_interrupted_switches(self):
+        self.app.npm = False
+        self.app.root.mkdir()
+        state = {"current": "v0.7.0", "previous": "v0.7.1", "pending": None}
+        self.app.save(state)
+        with patch("wqb_cli.core.deployment.metadata.version", return_value="0.7.1"):
+            self.assertIsNone(self.app.status()["previous"])
+            self.app.save(dict(state, pending="v0.7.1"))
+            self.assertEqual(self.app.status(), dict(state, pending="v0.7.1"))
+
 
 if __name__ == "__main__":
     unittest.main()

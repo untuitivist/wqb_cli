@@ -96,7 +96,8 @@ wqb consultant          get summary datasets dos-and-donts faqs osmosis-guide vi
 wqb consultant boards   leader
 wqb community           auth list topics topic get comments search user-posts user-comments
                         create update delete comment-create comment-update comment-delete
-                        image-upload api
+                        image-upload auto-sync api
+wqb community auto-sync enable status disable
 wqb community api       stats list show params call
 wqb help-center         categories category sections section articles get search api
 wqb help-center api     stats list show params call
@@ -211,6 +212,17 @@ wqb help-center search "Themes" --locale en-us --limit 5
 wqb sqlitecom sync --since 2026-01-01 --sqlite forum.sqlite3
 wqb sqlitecom search "workflow" --sort votes --sqlite forum.sqlite3
 ```
+
+要让这份库每 24 小时自动更新一次，运行 `wqb community auto-sync enable --sqlite forum.sqlite3`。省略 `--sqlite` 时使用配置里的论坛库。也可以改成每 6 小时或每天本地时间 08:30 同步一次。每次 `enable` 都会替换当前用户的计划。
+
+```powershell
+wqb community auto-sync enable --sqlite forum.sqlite3 --interval 6h
+wqb community auto-sync enable --sqlite forum.sqlite3 --at 08:30
+wqb community auto-sync status
+wqb community auto-sync disable
+```
+
+Windows 任务计划程序和 Linux systemd 用户定时器会保留计划。重启后默认在登录时恢复，错过多次只补一次。要在登录前运行，启用时加 `--unattended`。Windows 会提示输入当前系统账户的密码，Linux 需先开启用户 linger。[定时同步说明](resources/docs/commands/community/README.md#scheduled-sync)
 
 [论坛](resources/docs/commands/community/README.md) · [本地论坛库](resources/docs/commands/sqlitecom/README.md) · [官方帮助中心](resources/docs/commands/help-center/README.md) · [WebDataScope 文件](resources/docs/commands/scope/README.md)
 

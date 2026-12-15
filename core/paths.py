@@ -51,3 +51,7 @@ DEFAULT_SCOPE_ALL_DATA_PATH = DEFAULT_SCOPE_DIR / "all_data.pickle"
 DEFAULT_SIMULATION_DB = _DATA_PATHS["simulations"]
 DEFAULT_OS_DB = _DATA_PATHS["os"]
 DEFAULT_RESEARCH_DB = _DATA_PATHS["research"]
+
+
+def community_database(path: str | None) -> Path:
+    return Path(path or os.environ.get("WQB_COMMUNITY_SQLITE") or DEFAULT_COMMUNITY_SQLITE_PATH)

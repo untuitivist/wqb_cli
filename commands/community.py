@@ -13,6 +13,21 @@ from ..core.registry import EndpointRegistry
 def add_community_parser(subparsers: argparse._SubParsersAction) -> None:
     community = subparsers.add_parser("community", help="Online BRAIN forum API; local data uses sqlitecom")
     community_sub = community.add_subparsers(dest="community_command", required=True)
+    auto = community_sub.add_parser("auto-sync", help="Schedule incremental sync to the local forum database")
+    actions = auto.add_subparsers(dest="auto_action", required=True)
+    enable = actions.add_parser("enable", aliases=["on"], help="Create or replace the current user's schedule")
+    schedule = enable.add_mutually_exclusive_group()
+    schedule.add_argument("--interval", help="Elapsed time between runs, e.g. 30m, 6h or 2d (default 24h)")
+    schedule.add_argument("--at", help="Daily local time in HH:MM format")
+    enable.add_argument("--sqlite", dest="sqlite_path", help="Database path, as for sqlitecom sync")
+    enable.add_argument("--unattended", action="store_true",
+                        help="Run before sign-in (Windows account prompt or Linux user-wide linger)")
+    enable.add_argument("--topic", help="Sync only this forum section ID")
+    enable.add_argument("--config", dest="config_path", help="BRAIN authentication configuration")
+    status = actions.add_parser("status", help="Show schedule and last sync result")
+    disable = actions.add_parser("disable", aliases=["off"], help="Remove the schedule and keep the database")
+    for command in (enable, status, disable):
+        command.add_argument("--output", help="Write JSON result to file")
     auth = community_sub.add_parser("auth", help="Renew BRAIN/community SSO and diagnose authentication failures")
     _request_options(auth)
     routes = {
@@ -90,6 +105,11 @@ def _request_options(parser: argparse.ArgumentParser) -> None:
 def handle_community(args: argparse.Namespace) -> int:
     import json
 
+    if args.community_command == "auto-sync":
+        from ..core.community_auto_sync import manage_schedule
+
+        write_json(manage_schedule(args), args.output)
+        return 0
     if args.community_command == "auth":
         if args.dry_run:
             write_json({"ok": True, "dry_run": True, "action": "community_sso"}, args.output)

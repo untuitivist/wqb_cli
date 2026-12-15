@@ -97,7 +97,8 @@ wqb consultant          get summary datasets dos-and-donts faqs osmosis-guide vi
 wqb consultant boards   leader
 wqb community           auth list topics topic get comments search user-posts user-comments
                         create update delete comment-create comment-update comment-delete
-                        image-upload api
+                        image-upload auto-sync api
+wqb community auto-sync enable status disable
 wqb community api       stats list show params call
 wqb help-center         categories category sections section articles get search api
 wqb help-center api     stats list show params call
@@ -212,6 +213,17 @@ For repeated searches, choose a starting date and sync the forum to a local file
 wqb sqlitecom sync --since 2026-01-01 --sqlite forum.sqlite3
 wqb sqlitecom search "workflow" --sort votes --sqlite forum.sqlite3
 ```
+
+Run `wqb community auto-sync enable --sqlite forum.sqlite3` to refresh that file every 24 hours. Omit `--sqlite` to use your configured forum database. Each `enable` replaces your schedule. For example, switch to every six hours or to 08:30 local time each day.
+
+```powershell
+wqb community auto-sync enable --sqlite forum.sqlite3 --interval 6h
+wqb community auto-sync enable --sqlite forum.sqlite3 --at 08:30
+wqb community auto-sync status
+wqb community auto-sync disable
+```
+
+Windows Task Scheduler and Linux systemd user timers retain the schedule across restarts. By default, syncing resumes at sign-in with one catch-up for missed runs. Add `--unattended` for operation before sign-in. Windows prompts for your Windows account password. Linux requires user lingering. [Scheduled sync](resources/docs/commands/community/README.md#scheduled-sync)
 
 [Forum](resources/docs/commands/community/README.md) · [Local forum database](resources/docs/commands/sqlitecom/README.md) · [Help Center](resources/docs/commands/help-center/README.md) · [WebDataScope files](resources/docs/commands/scope/README.md)
 

@@ -21,6 +21,29 @@ The packaged registry is resources/community_api/api_inventory.json. Native API 
 
 Authentication reuses BRAIN credentials/cookies, follows support SSO with HTML request headers, and preserves cookie domains in a separate forum session. --config selects the BRAIN authentication configuration. Expired sessions have bounded renewal; read requests honor Retry-After with a bounded wait budget.
 
+## Scheduled sync
+
+`wqb community auto-sync enable` schedules the first update in 24 hours. Choose one of these schedules. Each `enable` replaces the previous schedule and its options for the current OS user.
+
+```text
+wqb community auto-sync enable
+wqb community auto-sync enable --interval 6h
+wqb community auto-sync enable --at 08:30 --topic 18910956638743
+wqb community auto-sync enable --interval 30m --sqlite "data/forum.sqlite3" --unattended
+wqb community auto-sync status
+wqb community auto-sync disable
+```
+
+- Use `--interval` for elapsed minutes, hours or days (`30m`, `6h`, `2d`, up to 31 days), or `--at HH:MM` for a daily time on the local clock. `on` and `off` are aliases for `enable` and `disable`.
+- The default scope is all accessible forum sections. `--topic` selects one section. Sync uses the same database selection, saved pages, comments and incremental checkpoints as [sqlitecom sync](../sqlitecom/README.md). A new scope starts with the full index. To set an initial cutoff, first run `wqb sqlitecom sync --since 2026-01-01` with the same database and topic.
+- The scheduler uses the current installation and records the absolute database path, `WQB_HOME` and any explicit `--config`, `--cookies` and `--registry` paths. Run `enable` again after moving the installation or database. The scheduled account needs access to the disk and BRAIN credentials.
+- `status` reports the schedule, next due time, database, last result and log path. The latest attempt writes `~/.wqb/community-auto-sync.log`. A failed sync resumes on the next scheduled run. `disable` removes the schedule and keeps the database. All three commands accept `--output FILE`.
+
+Windows Task Scheduler and Linux `systemd --user` run the job after sign-in, even with the terminal closed. On startup or resume, a single overdue sync covers any missed runs. To start before sign-in, use `enable --unattended`.
+
+- On Windows, run from an elevated terminal under the same account. Enter the Windows account password in the system prompt. Task Scheduler manages the credentials.
+- On Linux, `loginctl enable-linger` lets the user service manager start at boot and stay active after logout. This setting applies to all services of the current user. `--unattended` checks it. Disabling the forum timer leaves the user setting in place.
+
 ## Publish HTML and images
 
 ```text

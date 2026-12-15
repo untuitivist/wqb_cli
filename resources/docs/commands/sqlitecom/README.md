@@ -2,7 +2,7 @@
 
 Local community storage with a durable incremental sync worker. All commands except sync run without network access or authentication.
 
-Choose a database with --sqlite. WQB_COMMUNITY_SQLITE provides an environment default; otherwise the historical package-local community.sqlite3 path is used.
+`--sqlite` takes precedence over `WQB_COMMUNITY_SQLITE`, followed by `community/community.sqlite3` under the configured data directory. Use `wqb community auto-sync enable` to [schedule incremental updates](../community/README.md#scheduled-sync) on Windows or Linux.
 
 ```text
 wqb sqlitecom sync --sqlite community.sqlite3 --since 2026-09-17 --log sync.log

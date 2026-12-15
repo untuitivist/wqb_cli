@@ -8,6 +8,30 @@ English · [简体中文](README_CN.md)
 
 `wqb` is an unofficial command-line client for WorldQuant BRAIN. Search for a field, run a simulation and inspect the resulting Alpha from your terminal. For a batch of expressions, save progress in SQLite and pick up where you left off.
 
+Like a Skill, a CLI supports **progressive disclosure**. Add “Use `wqb` for BRAIN and check `--help` as needed” to your agent's standing instructions. The agent can look up options one step at a time, leaving more context for forum posts and simulation results.
+
+<details>
+<summary>How would an agent pick one post to read from the local forum database?</summary>
+
+Once the forum has been synced, the agent can find the local database commands and check the options for read-only SQL. If it already knows the command, it can go straight to the query.
+
+```shell
+wqb --help
+wqb sqlitecom --help
+wqb sqlitecom sql --help
+```
+
+First fetch just three post IDs and titles. Pick one and replace `POST_ID` with its `topic_id` to read the post and comments.
+
+```shell
+wqb sqlitecom sql --sql "SELECT topic_id, title FROM forum_topics WHERE title LIKE '%workflow%' LIMIT 3"
+wqb sqlitecom get POST_ID
+```
+
+For details on sync checkpoints, `wqb docs show sqlitecom/README.md` opens just that command's guide. For a long thread, add `--output post.json` to `get` and let the agent extract the relevant passages from the file.
+
+</details>
+
 ## Install
 
 ### Copy this prompt to your agent
@@ -31,7 +55,7 @@ Both npm packages include Python and its dependencies. With Node.js and npm inst
 **Windows x64 · PowerShell**
 
 ```powershell
-npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-win32-x64.tgz
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-win32-x64.tgz
 wqb --version
 wqb config paths
 ```
@@ -39,7 +63,7 @@ wqb config paths
 **Linux x64 · glibc 2.34 or later**
 
 ```bash
-npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-linux-x64.tgz
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-linux-x64.tgz
 export PATH="$HOME/.local/bin:$PATH"
 wqb --version
 wqb config paths
@@ -54,7 +78,7 @@ Data defaults to `~/.wqb`. To use another drive, run `wqb config set paths.data_
 Install the wheel in your active Python environment. Use `wqb upgrade` for subsequent updates. [All releases](https://github.com/untuitivist/wqb_cli/releases) · [Upgrade options](resources/docs/commands/upgrade/README.md)
 
 ```shell
-python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb_cli-0.7.0-py3-none-any.whl
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb_cli-0.7.1-py3-none-any.whl
 wqb --version
 ```
 
@@ -97,7 +121,8 @@ wqb consultant          get summary datasets dos-and-donts faqs osmosis-guide vi
 wqb consultant boards   leader
 wqb community           auth list topics topic get comments search user-posts user-comments
                         create update delete comment-create comment-update comment-delete
-                        image-upload api
+                        image-upload auto-sync api
+wqb community auto-sync enable status disable
 wqb community api       stats list show params call
 wqb help-center         categories category sections section articles get search api
 wqb help-center api     stats list show params call
@@ -213,13 +238,24 @@ wqb sqlitecom sync --since 2026-01-01 --sqlite forum.sqlite3
 wqb sqlitecom search "workflow" --sort votes --sqlite forum.sqlite3
 ```
 
+Run `wqb community auto-sync enable --sqlite forum.sqlite3` to refresh that file every 24 hours. Omit `--sqlite` to use your configured forum database. Each `enable` replaces your schedule. For example, switch to every six hours or to 08:30 local time each day.
+
+```powershell
+wqb community auto-sync enable --sqlite forum.sqlite3 --interval 6h
+wqb community auto-sync enable --sqlite forum.sqlite3 --at 08:30
+wqb community auto-sync status
+wqb community auto-sync disable
+```
+
+Windows Task Scheduler and Linux systemd user timers retain the schedule across restarts. By default, syncing resumes at sign-in with one catch-up for missed runs. Add `--unattended` for operation before sign-in. Windows prompts for your Windows account password. Linux requires user lingering. [Scheduled sync](resources/docs/commands/community/README.md#scheduled-sync)
+
 [Forum](resources/docs/commands/community/README.md) · [Local forum database](resources/docs/commands/sqlitecom/README.md) · [Help Center](resources/docs/commands/help-center/README.md) · [WebDataScope files](resources/docs/commands/scope/README.md)
 
 ## Development
 
 In a separate development environment, run `python -m pip install ".[dev]"` from the repository root. To test the checkout, run `python -m unittest discover -s wqb_cli/tests` from its parent directory.
 
-Build the wheel with `python scripts/build_release.py --outdir dist/0.7.0`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.0/wqb_cli-0.7.0-py3-none-any.whl`. The `.tgz` lands beside the wheel.
+Build the wheel with `python scripts/build_release.py --outdir dist/0.7.1`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.1/wqb_cli-0.7.1-py3-none-any.whl`. The `.tgz` lands beside the wheel.
 
 [Command reference](resources/docs/commands/README.md) · [Template validation and reports](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [Changelog](CHANGELOG.md)
 

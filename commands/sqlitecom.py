@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -11,7 +10,7 @@ from ..core.community_client import CommunityClient
 from ..core.community_sqlite import get_local_post, import_storage, query_storage, schema_storage, search_local_storage, stats_storage
 from ..core.community_sync import sync_storage
 from ..core.io import parse_key_values, write_json
-from ..core.paths import DEFAULT_COMMUNITY_SQLITE_PATH
+from ..core.paths import community_database
 from ..core.registry import EndpointRegistry
 
 
@@ -53,7 +52,7 @@ def add_sqlitecom_parser(subparsers: argparse._SubParsersAction) -> None:
 
 
 def handle_sqlitecom(args: argparse.Namespace) -> int:
-    path = Path(args.sqlite_path or os.environ.get("WQB_COMMUNITY_SQLITE") or DEFAULT_COMMUNITY_SQLITE_PATH)
+    path = community_database(args.sqlite_path)
     operation = args.sqlitecom_command
     if operation == "sync":
         client = CommunityClient(cookies_path=args.cookies, config_path=args.config_path, brain_registry=EndpointRegistry.load(args.registry), max_wait_seconds=args.max_wait_seconds)

@@ -8,6 +8,30 @@
 
 `wqb` 是一个非官方的 WorldQuant BRAIN 命令行工具。你可以在终端里找字段、跑回测、查 Alpha。一次跑几百条表达式时，可以把进度存进 SQLite，中断后接着跑。
 
+CLI 也能像 Skill 一样做**渐进式披露**。在 Agent 的常驻提示词里写一句「操作 BRAIN 时用 `wqb`，需要时逐层查 `--help`」。Agent 做到哪一步，就查那一步的参数，省下上下文来读帖子、分析回测结果。
+
+<details>
+<summary>例子：让 Agent 从本地论坛库里挑一篇帖子读</summary>
+
+假设已经同步过论坛。Agent 先找到本地检索命令，再查只读 SQL 的参数。如果已经知道怎么查，可以直接跳到查询那一步。
+
+```shell
+wqb --help
+wqb sqlitecom --help
+wqb sqlitecom sql --help
+```
+
+先取 3 个帖子 ID 和标题。选中一篇后，把 `POST_ID` 换成对应的 `topic_id`，再读正文和评论。
+
+```shell
+wqb sqlitecom sql --sql "SELECT topic_id, title FROM forum_topics WHERE title LIKE '%workflow%' LIMIT 3"
+wqb sqlitecom get POST_ID
+```
+
+想了解同步断点时，再用 `wqb docs show sqlitecom/README.md` 读这一节文档。遇到长帖，可以给 `get` 加上 `--output post.json`，让 Agent 从文件里提取需要的段落。
+
+</details>
+
 ## 安装
 
 ### 直接复制给 Agent 安装
@@ -30,7 +54,7 @@ Linux x64（glibc 2.34 及以上）选 linux-x64.tgz，用 npm install -g 加安
 **Windows x64 · PowerShell**
 
 ```powershell
-npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-win32-x64.tgz
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-win32-x64.tgz
 wqb --version
 wqb config paths
 ```
@@ -38,7 +62,7 @@ wqb config paths
 **Linux x64 · glibc 2.34 及以上**
 
 ```bash
-npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-linux-x64.tgz
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-linux-x64.tgz
 export PATH="$HOME/.local/bin:$PATH"
 wqb --version
 wqb config paths
@@ -53,7 +77,7 @@ wqb config paths
 在已激活的 Python 环境里安装 wheel。后续可以用 `wqb upgrade` 更新。[其他版本](https://github.com/untuitivist/wqb_cli/releases) · [更新说明](resources/docs/commands/upgrade/README.md)
 
 ```shell
-python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb_cli-0.7.0-py3-none-any.whl
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb_cli-0.7.1-py3-none-any.whl
 wqb --version
 ```
 
@@ -96,7 +120,8 @@ wqb consultant          get summary datasets dos-and-donts faqs osmosis-guide vi
 wqb consultant boards   leader
 wqb community           auth list topics topic get comments search user-posts user-comments
                         create update delete comment-create comment-update comment-delete
-                        image-upload api
+                        image-upload auto-sync api
+wqb community auto-sync enable status disable
 wqb community api       stats list show params call
 wqb help-center         categories category sections section articles get search api
 wqb help-center api     stats list show params call
@@ -212,13 +237,24 @@ wqb sqlitecom sync --since 2026-01-01 --sqlite forum.sqlite3
 wqb sqlitecom search "workflow" --sort votes --sqlite forum.sqlite3
 ```
 
+要让这份库每 24 小时自动更新一次，运行 `wqb community auto-sync enable --sqlite forum.sqlite3`。省略 `--sqlite` 时使用配置里的论坛库。也可以改成每 6 小时或每天本地时间 08:30 同步一次。每次 `enable` 都会替换当前用户的计划。
+
+```powershell
+wqb community auto-sync enable --sqlite forum.sqlite3 --interval 6h
+wqb community auto-sync enable --sqlite forum.sqlite3 --at 08:30
+wqb community auto-sync status
+wqb community auto-sync disable
+```
+
+Windows 任务计划程序和 Linux systemd 用户定时器会保留计划。重启后默认在登录时恢复，错过多次只补一次。要在登录前运行，启用时加 `--unattended`。Windows 会提示输入当前系统账户的密码，Linux 需先开启用户 linger。[定时同步说明](resources/docs/commands/community/README.md#scheduled-sync)
+
 [论坛](resources/docs/commands/community/README.md) · [本地论坛库](resources/docs/commands/sqlitecom/README.md) · [官方帮助中心](resources/docs/commands/help-center/README.md) · [WebDataScope 文件](resources/docs/commands/scope/README.md)
 
 ## 开发
 
 在单独的开发环境里，从仓库根目录运行 `python -m pip install ".[dev]"`。测试源码时，在仓库的上一级目录运行 `python -m unittest discover -s wqb_cli/tests`。
 
-用 `python scripts/build_release.py --outdir dist/0.7.0` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.0/wqb_cli-0.7.0-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
+用 `python scripts/build_release.py --outdir dist/0.7.1` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.1/wqb_cli-0.7.1-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
 
 [命令文档](resources/docs/commands/README.md) · [模板校验与报告](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [更新记录](CHANGELOG.md)
 

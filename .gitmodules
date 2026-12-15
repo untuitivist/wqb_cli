@@ -1,0 +1,3 @@
+[submodule "third-parties/release-kit"]
+	path = third-parties/release-kit
+	url = https://github.com/untuitivist/release-kit.git

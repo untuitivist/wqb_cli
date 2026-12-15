@@ -5,7 +5,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "repository": "github:untuitivist/wqb_cli",
   "bin": { "wqb": "wqb.js" },
-  "files": ["wqb.js", "runtime"],
+  "files": ["wqb.js", "launch.py", "runtime"],
   "os": ["win32"],
   "cpu": ["x64"]
 }

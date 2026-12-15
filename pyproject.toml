@@ -44,6 +44,7 @@ wqb_cli = "."
 
 [tool.setuptools.package-data]
 wqb_cli = [
+    "third-parties/release-kit/releasekit.py",
     "resources/api_inventory/**/*.json",
     "resources/api_inventory/**/*.md",
     "resources/api_inventory/**/*.txt",

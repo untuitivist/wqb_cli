@@ -7,7 +7,7 @@ const { join } = require("node:path");
 
 const executable = process.platform === "win32" ? "python.exe" : "bin/python3.13";
 const python = join(__dirname, "runtime", executable);
-const args = ["-I", "-B", "-X", "utf8", "-m", "wqb_cli", ...process.argv.slice(2)];
+const args = ["-I", "-B", "-X", "utf8", join(__dirname, "launch.py"), "wqb_cli", ...process.argv.slice(2)];
 const result = spawnSync(python, args, {
   stdio: "inherit",
   env: {

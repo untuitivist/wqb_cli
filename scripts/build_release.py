@@ -18,6 +18,7 @@ else:
 
 
 ROOT = Path(__file__).resolve().parents[1]
+KIT = "third-parties/release-kit"
 
 
 def validate_members(names: list[str]) -> None:
@@ -48,6 +49,14 @@ def build_release(output: Path, ref: str, expected_version: str | None = None) -
                 if path.is_absolute() or ".." in path.parts:
                     raise ValueError("Unexpected archive path")
             archive.extractall(source)
+        # git archive includes the gitlink, but not the files at the pinned revision.
+        kit_commit = subprocess.check_output(["git", "rev-parse", f"{commit}:{KIT}"], cwd=ROOT, text=True).strip()
+        try:
+            kit_source = subprocess.check_output(["git", "show", f"{kit_commit}:releasekit.py"], cwd=ROOT / KIT)
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise RuntimeError("Run git submodule update --init --recursive before building") from error
+        (source / KIT).mkdir(parents=True, exist_ok=True)
+        (source / KIT / "releasekit.py").write_bytes(kit_source)
         project = tomllib.loads((source / "pyproject.toml").read_text(encoding="utf-8"))["project"]
         version = project["version"]
         if expected_version and version != expected_version.removeprefix("v"):
@@ -57,7 +66,8 @@ def build_release(output: Path, ref: str, expected_version: str | None = None) -
     sdist = output / f"wqb_cli-{version}.tar.gz"
     with ZipFile(wheel) as archive:
         validate_members(archive.namelist())
-        required = {"wqb_cli/core/upgrade.py", "wqb_cli/commands/upgrade.py", "wqb_cli/commands/help_center.py",
+        required = {f"wqb_cli/{KIT}/releasekit.py", "wqb_cli/core/deployment.py",
+                    "wqb_cli/core/upgrade.py", "wqb_cli/commands/upgrade.py", "wqb_cli/commands/help_center.py",
                     "wqb_cli/resources/docs/commands/upgrade/README.md"}
         if not required.issubset(archive.namelist()):
             raise ValueError("Release wheel is missing required runtime resources")
@@ -68,7 +78,8 @@ def build_release(output: Path, ref: str, expected_version: str | None = None) -
     with tarfile.open(sdist) as archive:
         validate_members(archive.getnames())
         sdist_entries = len(archive.getnames())
-    report = {"version": version, "commit": commit, "repository": "https://github.com/untuitivist/wqb_cli",
+    report = {"version": version, "commit": commit, "release_kit": kit_commit,
+              "repository": "https://github.com/untuitivist/wqb_cli",
               "wheel_entries": wheel_entries, "sdist_entries": sdist_entries,
               "sha256": {artifact.name: hashlib.sha256(artifact.read_bytes()).hexdigest() for artifact in (wheel, sdist)}}
     receipt = output / "BUILD_INFO.json"

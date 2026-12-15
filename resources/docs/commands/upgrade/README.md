@@ -36,7 +36,9 @@ Data and configuration follow the paths reported by `wqb config paths`.
   command and scheduled forum worker share the launcher. The first rollback
   returns to the bundled CLI. Installing a new `.tgz` replaces the runtime
   and starts a new local history. Use that route for the first update from
-  the 0.7.0 npm build or when the bundled dependencies need to change.
+  npm builds 0.7.0 and 0.7.1 or when the bundled dependencies need to change.
+  Re-register a 0.7.1 npm schedule once with `wqb community auto-sync on`
+  and its original options to use the new launcher.
 - **Python** saves a wheel for the original install and uses pip on each
   switch. A downgrade to a release that predates `--rollback` also installs
   its older command set. Use `wqb upgrade` to return to the latest release.

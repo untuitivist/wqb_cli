@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2 - 2026-12-15
+
+- `wqb upgrade` now works with npm installations. The CLI downloads a verified wheel and runs it with the bundled Python and dependencies.
+- Release Kit checks the new version in a fresh process, attempts recovery if activation fails and supports offline rollback with `wqb upgrade --rollback`.
+- The npm command and scheduled forum worker share a launcher. When upgrading from npm 0.7.1, register existing schedules once more with their original options.
+
 ## 0.7.1 - 2026-12-15
 
 - Schedule incremental forum updates with `wqb community auto-sync on`. The default interval is 24 hours. Use `--interval 6h` or `--at 08:30` to set your own schedule.

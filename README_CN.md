@@ -54,7 +54,7 @@ Linux x64（glibc 2.34 及以上）选 linux-x64.tgz，用 npm install -g 加安
 **Windows x64 · PowerShell**
 
 ```powershell
-npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-win32-x64.tgz
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb-cli-0.7.2-win32-x64.tgz
 wqb --version
 wqb config paths
 ```
@@ -62,7 +62,7 @@ wqb config paths
 **Linux x64 · glibc 2.34 及以上**
 
 ```bash
-npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-linux-x64.tgz
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb-cli-0.7.2-linux-x64.tgz
 export PATH="$HOME/.local/bin:$PATH"
 wqb --version
 wqb config paths
@@ -77,21 +77,22 @@ wqb config paths
 在已激活的 Python 环境里安装 wheel。[其他版本](https://github.com/untuitivist/wqb_cli/releases)
 
 ```shell
-python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb_cli-0.7.1-py3-none-any.whl
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb_cli-0.7.2-py3-none-any.whl
 wqb --version
 ```
 
 ### 更新和回滚
 
-用 `wqb upgrade --help` 看是否有 `--rollback`。上面的 0.7.0 正式版还没有这个选项。npm 用户首次切换到支持回滚的版本时，用原来的安装目录和新版 `.tgz` 地址再装一次。之后 npm 和 Python 安装都可以用同一组命令。
+从 npm 版 0.7.0 或 0.7.1 升级时，先按上面的命令把 0.7.2 装到原来的目录。若在 0.7.1 开过论坛定时同步，用原参数再执行一次 `wqb community auto-sync on`，让任务跟随以后切换的版本。
+
+从 0.7.2 起，npm 和 Python 安装都能用 `wqb upgrade` 更新。每次更新后，Release Kit 会在本机保留上一个版本。
 
 ```shell
 wqb upgrade --check
 wqb upgrade
-wqb upgrade --rollback
 ```
 
-最后一条按需执行，从本机恢复上一个版本。npm 安装沿用自带的 Python 和依赖。需要更新运行环境时，用原来的 `--prefix` 安装新版 `.tgz`。[更新说明](resources/docs/commands/upgrade/README.md)
+需要回退时，运行 `wqb upgrade --rollback`。npm 安装沿用自带的 Python 和依赖。需要更新运行环境时，用原来的 `--prefix` 安装新版 `.tgz`。[更新说明](resources/docs/commands/upgrade/README.md)
 
 从源码开发时，先执行 `git submodule update --init --recursive` 获取 [Release Kit](third-parties/release-kit)。发布包已包含更新所需的代码。
 
@@ -268,7 +269,7 @@ Windows 任务计划程序和 Linux systemd 用户定时器会保留计划。重
 
 在单独的开发环境里，从仓库根目录运行 `python -m pip install ".[dev]"`。测试源码时，在仓库的上一级目录运行 `python -m unittest discover -s wqb_cli/tests`。
 
-用 `python scripts/build_release.py --outdir dist/0.7.1` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.1/wqb_cli-0.7.1-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
+用 `python scripts/build_release.py --outdir dist/0.7.2` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.2/wqb_cli-0.7.2-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
 
 [命令文档](resources/docs/commands/README.md) · [模板校验与报告](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [更新记录](CHANGELOG.md)
 

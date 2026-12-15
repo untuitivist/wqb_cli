@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import io
 import json
 import os
@@ -14,7 +13,22 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from . import upgrade
 
-kit = import_module("..third-parties.release-kit.releasekit", __package__)
+
+def _load_release_kit():
+    # Release Kit 0.1 imports its sibling as a top-level script module.
+    package = "..third-parties.release-kit"
+    previous = sys.modules.get("distribution")
+    sys.modules["distribution"] = import_module(f"{package}.distribution", __package__)
+    try:
+        return import_module(f"{package}.releasekit", __package__)
+    finally:
+        if previous is None:
+            del sys.modules["distribution"]
+        else:
+            sys.modules["distribution"] = previous
+
+
+kit = _load_release_kit()
 
 
 def _snapshot(wheel: Path, version: str) -> None:
@@ -50,6 +64,7 @@ class Deployment(kit.Updater):
             self.root = self.base / ".wqb-releases"
         self.state = self.root / "state.json"
         self.cfg = {}
+        self.installer = None
         self.receipt = {}
 
     def status(self):
@@ -84,7 +99,7 @@ class Deployment(kit.Updater):
         else:
             wheel = self._wheel(tag)
             digest = (wheel.parent / ".release-digest").read_text(encoding="ascii")
-            if hashlib.sha256(wheel.read_bytes()).hexdigest() != digest:
+            if kit.file_digest(wheel) != digest:
                 raise ValueError("Saved wheel SHA-256 mismatch")
             upgrade._wheel_requirements(wheel, version)
             self.receipt = upgrade._install(wheel, version)
@@ -101,7 +116,7 @@ class Deployment(kit.Updater):
                 baseline = self._wheel(current)
                 baseline.parent.mkdir(exist_ok=True)
                 _snapshot(baseline, self.version(current))
-                checksum = hashlib.sha256(baseline.read_bytes()).hexdigest()
+                checksum = kit.file_digest(baseline)
                 (baseline.parent / ".release-digest").write_text(checksum, encoding="ascii")
             target = self._wheel(tag)
             target.parent.mkdir(exist_ok=True)

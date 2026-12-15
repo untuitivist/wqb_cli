@@ -19,6 +19,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = "third-parties/release-kit"
+KIT_MODULES = ("releasekit.py", "distribution.py")
 
 
 def validate_members(names: list[str]) -> None:
@@ -51,12 +52,13 @@ def build_release(output: Path, ref: str, expected_version: str | None = None) -
             archive.extractall(source)
         # git archive includes the gitlink, but not the files at the pinned revision.
         kit_commit = subprocess.check_output(["git", "rev-parse", f"{commit}:{KIT}"], cwd=ROOT, text=True).strip()
+        (source / KIT).mkdir(parents=True, exist_ok=True)
         try:
-            kit_source = subprocess.check_output(["git", "show", f"{kit_commit}:releasekit.py"], cwd=ROOT / KIT)
+            for module in KIT_MODULES:
+                content = subprocess.check_output(["git", "show", f"{kit_commit}:{module}"], cwd=ROOT / KIT)
+                (source / KIT / module).write_bytes(content)
         except (OSError, subprocess.CalledProcessError) as error:
             raise RuntimeError("Run git submodule update --init --recursive before building") from error
-        (source / KIT).mkdir(parents=True, exist_ok=True)
-        (source / KIT / "releasekit.py").write_bytes(kit_source)
         project = tomllib.loads((source / "pyproject.toml").read_text(encoding="utf-8"))["project"]
         version = project["version"]
         if expected_version and version != expected_version.removeprefix("v"):
@@ -66,9 +68,10 @@ def build_release(output: Path, ref: str, expected_version: str | None = None) -
     sdist = output / f"wqb_cli-{version}.tar.gz"
     with ZipFile(wheel) as archive:
         validate_members(archive.namelist())
-        required = {f"wqb_cli/{KIT}/releasekit.py", "wqb_cli/core/deployment.py",
+        required = {"wqb_cli/core/deployment.py",
                     "wqb_cli/core/upgrade.py", "wqb_cli/commands/upgrade.py", "wqb_cli/commands/help_center.py",
                     "wqb_cli/resources/docs/commands/upgrade/README.md"}
+        required.update(f"wqb_cli/{KIT}/{module}" for module in KIT_MODULES)
         if not required.issubset(archive.namelist()):
             raise ValueError("Release wheel is missing required runtime resources")
         package = BytesParser().parsebytes(archive.read(f"wqb_cli-{version}.dist-info/METADATA"))

@@ -3,7 +3,7 @@ include README_CN.md
 include CHANGELOG.md
 include LICENSE
 include npm/package.json npm/wqb.js npm/launch.py scripts/build_npm.py
-include third-parties/release-kit/releasekit.py
+include third-parties/release-kit/releasekit.py third-parties/release-kit/distribution.py
 include docs/assets/wqb_cli_logo.png
 include docs/simulation-recovery.md
 recursive-include resources/api_inventory *.json *.md *.txt *.html

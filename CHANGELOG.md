@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 - 2026-12-15
+
+- Schedule incremental forum updates with `wqb community auto-sync on`. The default interval is 24 hours. Use `--interval 6h` or `--at 08:30` to set your own schedule.
+- Windows Task Scheduler and Linux user timers resume missed syncs after sign-in. Use `status` to see the last result and `off` to stop the schedule while keeping the database.
+- The READMEs show how an agent can look up options and read a single forum thread on demand. The CLI docs now cover template checks in place of the retired research workflows.
+
 ## 0.7.0 - 2026-12-14
 
 - Install the Windows x64 or Linux x64 (glibc 2.34+) build with npm. Both include Python. Choose a data directory with `wqb config set paths.data_dir`.

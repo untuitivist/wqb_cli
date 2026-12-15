@@ -55,13 +55,13 @@ class Deployment(kit.Updater):
     def status(self):
         state = super().status()
         if not state["current"]:
-            state["current"] = "bundled" if self.npm else upgrade.__version__
+            state["current"] = "bundled" if self.npm else f"installed-{upgrade.__version__}"
         return state
 
     def version(self, tag: str) -> str:
         if self.npm and tag == "bundled":
             return json.loads((self.base / "package.json").read_text(encoding="utf-8"))["version"]
-        return upgrade.release_version(tag)
+        return upgrade.release_version(tag.removeprefix("installed-"))
 
     def _wheel(self, tag: str) -> Path:
         return self.root / tag / f"wqb_cli-{self.version(tag)}-py3-none-any.whl"
@@ -91,10 +91,10 @@ class Deployment(kit.Updater):
             current = state["current"]
             if self.version(current) != upgrade.__version__:
                 raise upgrade.UpgradeError("installation_changed", "The installation changed. Run wqb upgrade again.")
-            if not self.state.exists():
+            if current.startswith("installed-") and not self.state.exists():
                 baseline = self._wheel(current)
                 baseline.parent.mkdir(exist_ok=True)
-                _snapshot(baseline, current)
+                _snapshot(baseline, self.version(current))
                 checksum = hashlib.sha256(baseline.read_bytes()).hexdigest()
                 (baseline.parent / ".release-digest").write_text(checksum, encoding="ascii")
             target = self._wheel(tag)
@@ -125,5 +125,8 @@ class Deployment(kit.Updater):
                 else:
                     result = self._install_pip(wheel, tag, digest)
         except (ValueError, RuntimeError) as error:
+            cause = error.__cause__
+            if isinstance(cause, upgrade.UpgradeError):
+                raise upgrade.UpgradeError(cause.reason, str(error), deployment=self.status(), **cause.evidence) from error
             raise upgrade.UpgradeError("deployment_failed", str(error), deployment=self.status()) from error
         return {**self.receipt, "deployment": result}

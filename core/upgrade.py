@@ -241,7 +241,7 @@ def _install(wheel: Path, version: str) -> dict[str, Any]:
     if installed.returncode:
         raise UpgradeError("installation_failed", "pip did not complete successfully; inspect the installer output before retrying", installer=evidence)
     probe = subprocess.run(
-        [sys.executable, "-I", "-c", "import json, wqb_cli; from importlib.metadata import version; "
+        [sys.executable, "-I", "-c", "import json, wqb_cli.cli; from importlib.metadata import version; "
          "print(json.dumps({'runtime': wqb_cli.__version__, 'metadata': version('wqb-cli'), 'module': wqb_cli.__file__}))"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, check=False,
     )

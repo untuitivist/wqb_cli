@@ -9,6 +9,7 @@ import sys
 root = Path(__file__).resolve().parent
 os.environ["WQB_NPM_ROOT"] = str(root)
 os.environ["WQB_INSTALLER"] = "npm"
+os.environ.pop("WQB_ACTIVE_VERSION", None)
 releases = root / ".releases"
 state = releases / "state.json"
 module = sys.argv.pop(1)
@@ -25,7 +26,7 @@ if tag != "bundled":
     # Older wheels lack rollback. Keep the bundled upgrade command reachable.
     if sys.argv[1:2] == ["upgrade"] and not (directory / "wqb_cli/core/deployment.py").is_file():
         os.environ["WQB_ACTIVE_VERSION"] = tag.removeprefix("v")
-    else:
+    elif module != "wqb_cli.core.community_auto_sync" or (directory / "wqb_cli/core/community_auto_sync.py").is_file():
         sys.path.insert(0, str(directory))
 
 runpy.run_module(module, run_name="__main__", alter_sys=True)

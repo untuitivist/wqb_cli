@@ -69,18 +69,32 @@ wqb --version
 wqb config paths
 ```
 
-On Linux, add the `export PATH` line to your shell profile. To choose a Windows install directory, add `--prefix D:\Apps\wqb` after `-g` and put that directory on your user `Path`. To upgrade, use the same prefix with the new `.tgz` URL.
+On Linux, add the `export PATH` line to your shell profile. To choose a Windows install directory, add `--prefix D:\Apps\wqb` after `-g` and put that directory on your user `Path`.
 
 Data defaults to `~/.wqb`. To use another drive, run `wqb config set paths.data_dir E:\WQB` or `wqb config set paths.data_dir /data/wqb`. To reuse existing data, select the parent of `community` and `data_all`. Changing the setting leaves files in place. [Directory settings](resources/docs/commands/config/README.md)
 
 **Python 3.10 or later**
 
-Install the wheel in your active Python environment. Use `wqb upgrade` for subsequent updates. [All releases](https://github.com/untuitivist/wqb_cli/releases) · [Upgrade options](resources/docs/commands/upgrade/README.md)
+Install the wheel in your active Python environment. [All releases](https://github.com/untuitivist/wqb_cli/releases)
 
 ```shell
 python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb_cli-0.7.0-py3-none-any.whl
 wqb --version
 ```
+
+### Updates and rollback
+
+Look for `--rollback` in `wqb upgrade --help`. The 0.7.0 release linked above predates this option. For the first npm update to a build with rollback, install its `.tgz` using the same prefix. After that, both npm and Python installs support these commands.
+
+```shell
+wqb upgrade --check
+wqb upgrade
+wqb upgrade --rollback
+```
+
+Run the last command only to restore the previous local version. npm updates reuse the bundled Python and dependencies. To refresh the runtime, install a new `.tgz` with the original `--prefix`. [Upgrade options](resources/docs/commands/upgrade/README.md)
+
+For source development, run `git submodule update --init --recursive` to fetch [Release Kit](third-parties/release-kit). Built distributions include the updater.
 
 ## Common commands
 
@@ -148,7 +162,7 @@ wqb user                activity osmosis-summary osmosis-scale-status streak tag
                         consultant-tutorial-patch get user-achievements user-activities
                         user-diversity user-alphas-options user-competitions
                         user-simulation-settings
-wqb upgrade             [--check] [--version VERSION]
+wqb upgrade             [--check] [--version VERSION | --rollback]
 wqb sqlitesimu          init enqueue run resume status cancel export template-validate
                         template-report
 ```

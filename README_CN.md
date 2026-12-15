@@ -68,18 +68,32 @@ wqb --version
 wqb config paths
 ```
 
-在 Linux 上可将 `export PATH` 这一行写进 shell 启动文件。Windows 上若想指定程序目录，在 `-g` 后加 `--prefix D:\Apps\wqb`，再把该目录加入用户 `Path`。升级时用相同的安装目录和新版 `.tgz` 地址。
+在 Linux 上可将 `export PATH` 这一行写进 shell 启动文件。Windows 上若想指定程序目录，在 `-g` 后加 `--prefix D:\Apps\wqb`，再把该目录加入用户 `Path`。
 
 默认数据放在 `~/.wqb`。用 `wqb config set paths.data_dir E:\WQB` 或 `wqb config set paths.data_dir /data/wqb` 指定大容量磁盘。已有数据时，选包含 `community` 和 `data_all` 的上级目录。该命令只更新路径，文件仍在原处。[目录设置](resources/docs/commands/config/README.md)
 
 **Python 3.10 及以上**
 
-在已激活的 Python 环境里安装 wheel。后续可以用 `wqb upgrade` 更新。[其他版本](https://github.com/untuitivist/wqb_cli/releases) · [更新说明](resources/docs/commands/upgrade/README.md)
+在已激活的 Python 环境里安装 wheel。[其他版本](https://github.com/untuitivist/wqb_cli/releases)
 
 ```shell
 python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb_cli-0.7.0-py3-none-any.whl
 wqb --version
 ```
+
+### 更新和回滚
+
+用 `wqb upgrade --help` 看是否有 `--rollback`。上面的 0.7.0 正式版还没有这个选项。npm 用户首次切换到支持回滚的版本时，用原来的安装目录和新版 `.tgz` 地址再装一次。之后 npm 和 Python 安装都可以用同一组命令。
+
+```shell
+wqb upgrade --check
+wqb upgrade
+wqb upgrade --rollback
+```
+
+最后一条按需执行，从本机恢复上一个版本。npm 安装沿用自带的 Python 和依赖。需要更新运行环境时，用原来的 `--prefix` 安装新版 `.tgz`。[更新说明](resources/docs/commands/upgrade/README.md)
+
+从源码开发时，先执行 `git submodule update --init --recursive` 获取 [Release Kit](third-parties/release-kit)。发布包已包含更新所需的代码。
 
 ## 常用命令
 
@@ -147,7 +161,7 @@ wqb user                activity osmosis-summary osmosis-scale-status streak tag
                         consultant-tutorial-patch get user-achievements user-activities
                         user-diversity user-alphas-options user-competitions
                         user-simulation-settings
-wqb upgrade             [--check] [--version VERSION]
+wqb upgrade             [--check] [--version VERSION | --rollback]
 wqb sqlitesimu          init enqueue run resume status cancel export template-validate
                         template-report
 ```

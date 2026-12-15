@@ -55,7 +55,7 @@ Both npm packages include Python and its dependencies. With Node.js and npm inst
 **Windows x64 · PowerShell**
 
 ```powershell
-npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-win32-x64.tgz
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-win32-x64.tgz
 wqb --version
 wqb config paths
 ```
@@ -63,7 +63,7 @@ wqb config paths
 **Linux x64 · glibc 2.34 or later**
 
 ```bash
-npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb-cli-0.7.0-linux-x64.tgz
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb-cli-0.7.1-linux-x64.tgz
 export PATH="$HOME/.local/bin:$PATH"
 wqb --version
 wqb config paths
@@ -78,7 +78,7 @@ Data defaults to `~/.wqb`. To use another drive, run `wqb config set paths.data_
 Install the wheel in your active Python environment. Use `wqb upgrade` for subsequent updates. [All releases](https://github.com/untuitivist/wqb_cli/releases) · [Upgrade options](resources/docs/commands/upgrade/README.md)
 
 ```shell
-python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.0/wqb_cli-0.7.0-py3-none-any.whl
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.1/wqb_cli-0.7.1-py3-none-any.whl
 wqb --version
 ```
 
@@ -255,7 +255,7 @@ Windows Task Scheduler and Linux systemd user timers retain the schedule across 
 
 In a separate development environment, run `python -m pip install ".[dev]"` from the repository root. To test the checkout, run `python -m unittest discover -s wqb_cli/tests` from its parent directory.
 
-Build the wheel with `python scripts/build_release.py --outdir dist/0.7.0`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.0/wqb_cli-0.7.0-py3-none-any.whl`. The `.tgz` lands beside the wheel.
+Build the wheel with `python scripts/build_release.py --outdir dist/0.7.1`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.1/wqb_cli-0.7.1-py3-none-any.whl`. The `.tgz` lands beside the wheel.
 
 [Command reference](resources/docs/commands/README.md) · [Template validation and reports](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [Changelog](CHANGELOG.md)
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.3
+## 0.7.3 - 2026-12-21
 
 - Replaced the previous GPL-3.0-only plus Commons Clause notice with the project-specific source-available reciprocal license.
 - Added source-access restrictions for Anthropic PBC, Claude Code, Ant Group Co., Ltd. and covered affiliates, while preserving the external-agent CLI exception.

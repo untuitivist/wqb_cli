@@ -1,5 +1,7 @@
 # wqb-cli
 
+This project uses a source-available reciprocal license. It is not an OSI-approved open-source license. The license prohibits source access and source-derived use by Anthropic PBC, Claude Code, Ant Group Co., Ltd., and their covered affiliates. An agent may invoke an officially released `wqb` CLI as an external command for an authorized user without receiving or inspecting the source code. See [LICENSE](LICENSE) for the complete terms.
+
 <p align="center">
   <img src="docs/assets/wqb_cli_logo.png" alt="wqb-cli" width="260">
 </p>
@@ -274,4 +276,4 @@ Build the wheel with `python scripts/build_release.py --outdir dist/0.7.2`. On t
 
 [Command reference](resources/docs/commands/README.md) · [Template validation and reports](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [Changelog](CHANGELOG.md)
 
-[wiz](https://github.com/untuitivist) · [untuitivist/wqb_cli](https://github.com/untuitivist/wqb_cli) · [GPL-3.0-only with Commons Clause](LICENSE)
+[wiz](https://github.com/untuitivist) · [untuitivist/wqb_cli](https://github.com/untuitivist/wqb_cli) · [Source-Available Reciprocal License](LICENSE)

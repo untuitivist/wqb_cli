@@ -1,53 +1,43 @@
-wqb-cli License
+# wqb_cli Source-Available Reciprocal License
 
-Copyright (c) 2026 wiz
-Original repository: https://github.com/untuitivist/wqb_cli
-Author GitHub: https://github.com/untuitivist
+Copyright (c) 2026 Wiz Lee.
 
-This software is licensed under the GNU General Public License version 3.0
-only, with the Commons Clause License Condition v1.0 added.
+This license applies to the source code and other copyrightable material in the wqb_cli project (the "Software"). It is a source-available license. It is not an OSI-approved open-source license.
 
-SPDX-License-Identifier: GPL-3.0-only WITH Commons-Clause
+## 1. Copyright permission
 
-You may use, copy, modify, and redistribute this software under the terms of
-the GNU General Public License version 3.0 only, except that the Commons Clause
-below removes the right to Sell the Software as defined by that clause.
+Subject to the conditions below, the Licensor grants you a worldwide, non-exclusive, royalty-free license to read, run, reproduce, modify, and share the Software for personal use, academic research, internal evaluation, and non-commercial development.
 
-Any use, copy, modification, redistribution, or derivative work must preserve
-the following attribution:
+You may redistribute the Software or a modified version only if you provide the complete corresponding source code under this same license, retain this license and copyright notice, identify material changes, and do not remove the prohibited-use terms in Section 2.
 
-  Original author: wiz
-  Original repository: https://github.com/untuitivist/wqb_cli
-  Author GitHub: https://github.com/untuitivist
+## 2. Prohibited use and prohibited recipients
 
-The full GNU General Public License version 3.0 text is available from the
-Free Software Foundation:
+The Software may not be read, copied, modified, incorporated, trained on, tested, benchmarked, executed from source, or otherwise used by Anthropic PBC, Claude Code, Ant Group Co., Ltd., or any parent, subsidiary, controlled affiliate, successor, contractor, or service provider acting for either of them (collectively, the "Prohibited Recipients").
 
-  https://www.gnu.org/licenses/gpl-3.0.txt
+You may not provide the source code, a source archive, a development checkout, an uncompiled derivative, or access to a service whose purpose is to expose the source code to a Prohibited Recipient.
 
-Commons Clause License Condition v1.0
+## 3. Agent CLI exception
 
-The Software is provided to you by the Licensor under the License, as defined
-below, subject to the following condition.
+Section 2 does not prohibit an AI agent or automation system from invoking an officially released wqb_cli executable or package as an external command for the benefit of an authorized user, provided that the agent or system does not read, retrieve, index, train on, reproduce, modify, or inspect the Software's source code and does not receive a source checkout or source archive.
 
-Without limiting other conditions in the License, the grant of rights under the
-License will not include, and the License does not grant to you, the right to
-Sell the Software.
+This exception covers ordinary CLI input and output, including data returned by the WorldQuant BRAIN and community APIs. It does not permit access to the repository, source files, build files, tests, license text, or source-derived documentation.
 
-For purposes of the foregoing, "Sell" means practicing any or all of the rights
-granted to you under the License to provide to third parties, for a fee or other
-consideration (including without limitation fees for hosting or consulting/
-support services related to the Software), a product or service whose value
-derives, entirely or substantially, from the functionality of the Software. Any
-license notice or attribution required by the License must also include this
-Commons Clause License Condition notice.
+## 4. Reciprocal terms
 
-Software: wqb-cli
+If you distribute a modified version or a work based on the Software, the complete corresponding source of that work must be provided under this same license. Any work that incorporates a substantial portion of the Software or is distributed as an integrated derivative must preserve the restrictions in Section 2 and the Agent CLI exception in Section 3.
 
-License: GNU General Public License version 3.0 only
+You may not add terms that grant a Prohibited Recipient rights that this license withholds, and you may not distribute the Software under a license that conflicts with these conditions.
 
-Licensor: wiz
+## 5. Commercial services
 
-Important note: Applying the Commons Clause to GPL-3.0 removes this project
-from the standard OSI open-source category. The source remains available, but
-commercial sale of the Software itself is not licensed.
+This license does not grant the right to sell the Software itself or to offer a product or hosted service whose value derives substantially from the Software. A separate written license from the Licensor is required for that use.
+
+## 6. No warranty
+
+The Software is provided "as is", without warranty of any kind. To the extent permitted by law, the Licensor is not liable for any claim, damages, or other liability arising from the Software or its use.
+
+## 7. Termination
+
+Your rights under this license terminate automatically if you violate these conditions. Rights properly granted for an earlier unmodified release remain governed by the license included with that release.
+
+For permissions outside this license, contact the Licensor.

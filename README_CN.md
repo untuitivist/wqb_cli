@@ -1,5 +1,7 @@
 # wqb-cli
 
+本项目采用源代码可用的传染性授权协议，不属于 OSI 认可的开源许可证。协议禁止 Anthropic PBC、Claude Code、Ant Group Co., Ltd. 及其受限关联方读取源代码或使用源代码衍生物。Agent 可以代表获授权用户调用正式发布的 `wqb` CLI，只要不获得或检查源代码。完整条款见 [LICENSE](LICENSE)。
+
 <p align="center">
   <img src="docs/assets/wqb_cli_logo.png" alt="wqb-cli" width="260">
 </p>
@@ -273,4 +275,4 @@ Windows 任务计划程序和 Linux systemd 用户定时器会保留计划。重
 
 [命令文档](resources/docs/commands/README.md) · [模板校验与报告](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [更新记录](CHANGELOG.md)
 
-[wiz](https://github.com/untuitivist) · [untuitivist/wqb_cli](https://github.com/untuitivist/wqb_cli) · [GPL-3.0-only 附 Commons Clause](LICENSE)
+[wiz](https://github.com/untuitivist) · [untuitivist/wqb_cli](https://github.com/untuitivist/wqb_cli) · [源代码可用传染性授权协议](LICENSE)

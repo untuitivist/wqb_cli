@@ -56,7 +56,7 @@ Linux x64（glibc 2.34 及以上）选 linux-x64.tgz，用 npm install -g 加安
 **Windows x64 · PowerShell**
 
 ```powershell
-npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb-cli-0.7.2-win32-x64.tgz
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.3/wqb-cli-0.7.3-win32-x64.tgz
 wqb --version
 wqb config paths
 ```
@@ -64,7 +64,7 @@ wqb config paths
 **Linux x64 · glibc 2.34 及以上**
 
 ```bash
-npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb-cli-0.7.2-linux-x64.tgz
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.3/wqb-cli-0.7.3-linux-x64.tgz
 export PATH="$HOME/.local/bin:$PATH"
 wqb --version
 wqb config paths
@@ -79,13 +79,13 @@ wqb config paths
 在已激活的 Python 环境里安装 wheel。[其他版本](https://github.com/untuitivist/wqb_cli/releases)
 
 ```shell
-python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.2/wqb_cli-0.7.2-py3-none-any.whl
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.3/wqb_cli-0.7.3-py3-none-any.whl
 wqb --version
 ```
 
 ### 更新和回滚
 
-从 npm 版 0.7.0 或 0.7.1 升级时，先按上面的命令把 0.7.2 装到原来的目录。若在 0.7.1 开过论坛定时同步，用原参数再执行一次 `wqb community auto-sync on`，让任务跟随以后切换的版本。
+从 npm 版 0.7.0 或 0.7.1 升级时，先按上面的命令把 0.7.3 装到原来的目录。若在 0.7.1 开过论坛定时同步，用原参数再执行一次 `wqb community auto-sync on`，让任务跟随以后切换的版本。
 
 从 0.7.2 起，npm 和 Python 安装都能用 `wqb upgrade` 更新。每次更新后，Release Kit 会在本机保留上一个版本。
 
@@ -271,7 +271,7 @@ Windows 任务计划程序和 Linux systemd 用户定时器会保留计划。重
 
 在单独的开发环境里，从仓库根目录运行 `python -m pip install ".[dev]"`。测试源码时，在仓库的上一级目录运行 `python -m unittest discover -s wqb_cli/tests`。
 
-用 `python scripts/build_release.py --outdir dist/0.7.2` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.2/wqb_cli-0.7.2-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
+用 `python scripts/build_release.py --outdir dist/0.7.3` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.3/wqb_cli-0.7.3-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
 
 [命令文档](resources/docs/commands/README.md) · [模板校验与报告](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [更新记录](CHANGELOG.md)
 

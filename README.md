@@ -34,9 +34,11 @@ For details on sync checkpoints, `wqb docs show sqlitecom/README.md` opens just 
 
 </details>
 
-## Install
+## Quick Install
 
-### Copy this prompt to your agent
+Choose either an agent-driven install from the latest release or a direct source install.
+
+### Option 1: Send this prompt to your agent
 
 ```text
 Install wqb-cli from https://github.com/untuitivist/wqb_cli/releases/latest
@@ -50,7 +52,25 @@ Run wqb --version and wqb config paths in a new terminal.
 Report the executable location, version and database paths.
 ```
 
-### Manual installation
+### Option 2: Install from source
+
+Requires Git and Python 3.10+. Include `--recurse-submodules` so [Release Kit](third-parties/release-kit) is fetched alongside the repository.
+
+```shell
+git clone --recurse-submodules https://github.com/untuitivist/wqb_cli.git
+cd wqb_cli
+python -m venv .venv
+# Windows (PowerShell): .venv\Scripts\Activate.ps1
+# Linux / macOS:        source .venv/bin/activate
+python -m pip install .
+wqb --version
+wqb config paths
+```
+
+Data defaults to `~/.wqb`. To use another drive, run `wqb config set paths.data_dir E:\WQB` or `wqb config set paths.data_dir /data/wqb`. To reuse existing data, select the parent of `community` and `data_all`. Changing the setting leaves files in place. [Directory settings](resources/docs/commands/config/README.md)
+
+<details>
+<summary>Prebuilt release packages (npm with bundled Python / Python wheel)</summary>
 
 Both npm packages include Python and its dependencies. With Node.js and npm installed, run the commands for your platform.
 
@@ -73,9 +93,7 @@ wqb config paths
 
 On Linux, add the `export PATH` line to your shell profile. To choose a Windows install directory, add `--prefix D:\Apps\wqb` after `-g` and put that directory on your user `Path`.
 
-Data defaults to `~/.wqb`. To use another drive, run `wqb config set paths.data_dir E:\WQB` or `wqb config set paths.data_dir /data/wqb`. To reuse existing data, select the parent of `community` and `data_all`. Changing the setting leaves files in place. [Directory settings](resources/docs/commands/config/README.md)
-
-**Python 3.10 or later**
+**Python 3.10 or later (wheel)**
 
 Install the wheel in your active Python environment. [All releases](https://github.com/untuitivist/wqb_cli/releases)
 
@@ -84,9 +102,11 @@ python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v
 wqb --version
 ```
 
+</details>
+
 ### Updates and rollback
 
-If you use npm version 0.7.0 or 0.7.1, install 0.7.3 with the commands above and your original prefix. If you scheduled forum syncs in 0.7.1, run `wqb community auto-sync on` once with your original options so the worker follows future updates.
+If you use npm version 0.7.0 or 0.7.1, install 0.7.3 with the prebuilt commands above and your original prefix. If you scheduled forum syncs in 0.7.1, run `wqb community auto-sync on` once with your original options so the worker follows future updates.
 
 Starting with 0.7.2, both npm and Python installs support `wqb upgrade`. Release Kit keeps the previous version locally after each update.
 
@@ -97,7 +117,19 @@ wqb upgrade
 
 Run `wqb upgrade --rollback` to restore the previous local version. npm updates reuse the bundled Python and dependencies. To refresh the runtime, install a new `.tgz` with the original `--prefix`. [Upgrade options](resources/docs/commands/upgrade/README.md)
 
-For source development, run `git submodule update --init --recursive` to fetch [Release Kit](third-parties/release-kit). Built distributions include the updater.
+## Quick Start: Build a Community-Backed Alpha with an Agent
+
+Once `wqb` is installed and signed in (`wqb auth login`), copy this prompt to your agent. It will inspect BRAIN community posts, check field availability in your account, simulate an Alpha, and iterate toward community quality standards without auto-submitting.
+
+```text
+Use the `wqb` CLI (check `--help` on each subcommand as needed) to build a strong Regular Alpha grounded in WorldQuant BRAIN community discussions:
+1. Run `wqb auth status` first. If I am not signed in, stop and ask me to run `wqb auth login`.
+2. Browse the BRAIN community with `wqb community` (or `wqb sqlitecom` if a local forum database is already synced). Find high-signal posts and comments discussing solid Alpha ideas, templates, or evaluation standards, and read the full post bodies and comments—not just titles.
+3. Summarize the community's criteria for a good Alpha and pick one clear economic hypothesis. Verify that the required fields and operators are available in my account using `wqb data fields` and `wqb data operators`.
+4. Draft a valid FASTEXPR simulation JSON, preview it with `wqb simu create --dry-run`, then run a live simulation with `wqb simu create --output result.json`.
+5. Inspect the resulting Alpha with `wqb quick alpha-report <ALPHA_ID>` (checks, Sharpe, Fitness, turnover, yearly stats, and correlations). If checks fail or metrics miss the community standard, make targeted hypothesis-driven refinements (up to 3 iterations).
+6. Report the source post IDs/links, economic logic, final expression, simulation settings, Alpha ID, and key metrics. Do NOT submit the Alpha (`wqb alpha submit`) unless I explicitly confirm.
+```
 
 ## Common commands
 

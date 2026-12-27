@@ -34,9 +34,11 @@ wqb sqlitecom get POST_ID
 
 </details>
 
-## 安装
+## 快速下载与安装
 
-### 直接复制给 Agent 安装
+提供两种方式：发一段话让 Agent 从最新 Release 自动安装，或直接拉取源码安装。
+
+### 方式一：发一段话给 Agent 自动安装
 
 ```text
 请从 https://github.com/untuitivist/wqb_cli/releases/latest 安装 wqb-cli。
@@ -49,7 +51,25 @@ Linux x64（glibc 2.34 及以上）选 linux-x64.tgz，用 npm install -g 加安
 在新终端运行 wqb --version 和 wqb config paths，告诉我版本、程序位置和数据库路径。
 ```
 
-### 手动安装
+### 方式二：从源码下载安装
+
+需要 Git 和 Python 3.10 及以上版本。克隆时带上 `--recurse-submodules`，一并拉取 [Release Kit](third-parties/release-kit)。
+
+```shell
+git clone --recurse-submodules https://github.com/untuitivist/wqb_cli.git
+cd wqb_cli
+python -m venv .venv
+# Windows (PowerShell): .venv\Scripts\Activate.ps1
+# Linux / macOS:        source .venv/bin/activate
+python -m pip install .
+wqb --version
+wqb config paths
+```
+
+默认数据放在 `~/.wqb`。用 `wqb config set paths.data_dir E:\WQB` 或 `wqb config set paths.data_dir /data/wqb` 指定大容量磁盘。已有数据时，选包含 `community` 和 `data_all` 的上级目录。该命令只更新路径，文件仍在原处。[目录设置](resources/docs/commands/config/README.md)
+
+<details>
+<summary>手动下载预构建发行包（自带 Python 的 npm 包 / Python wheel）</summary>
 
 两个 npm 包都自带 Python 和依赖。装好 Node.js 和 npm 后，按系统选择一组命令。
 
@@ -72,9 +92,7 @@ wqb config paths
 
 在 Linux 上可将 `export PATH` 这一行写进 shell 启动文件。Windows 上若想指定程序目录，在 `-g` 后加 `--prefix D:\Apps\wqb`，再把该目录加入用户 `Path`。
 
-默认数据放在 `~/.wqb`。用 `wqb config set paths.data_dir E:\WQB` 或 `wqb config set paths.data_dir /data/wqb` 指定大容量磁盘。已有数据时，选包含 `community` 和 `data_all` 的上级目录。该命令只更新路径，文件仍在原处。[目录设置](resources/docs/commands/config/README.md)
-
-**Python 3.10 及以上**
+**Python 3.10 及以上（wheel）**
 
 在已激活的 Python 环境里安装 wheel。[其他版本](https://github.com/untuitivist/wqb_cli/releases)
 
@@ -83,9 +101,11 @@ python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v
 wqb --version
 ```
 
+</details>
+
 ### 更新和回滚
 
-从 npm 版 0.7.0 或 0.7.1 升级时，先按上面的命令把 0.7.3 装到原来的目录。若在 0.7.1 开过论坛定时同步，用原参数再执行一次 `wqb community auto-sync on`，让任务跟随以后切换的版本。
+从 npm 版 0.7.0 或 0.7.1 升级时，先按上面预构建发行包的命令把 0.7.3 装到原来的目录。若在 0.7.1 开过论坛定时同步，用原参数再执行一次 `wqb community auto-sync on`，让任务跟随以后切换的版本。
 
 从 0.7.2 起，npm 和 Python 安装都能用 `wqb upgrade` 更新。每次更新后，Release Kit 会在本机保留上一个版本。
 
@@ -96,7 +116,19 @@ wqb upgrade
 
 需要回退时，运行 `wqb upgrade --rollback`。npm 安装沿用自带的 Python 和依赖。需要更新运行环境时，用原来的 `--prefix` 安装新版 `.tgz`。[更新说明](resources/docs/commands/upgrade/README.md)
 
-从源码开发时，先执行 `git submodule update --init --recursive` 获取 [Release Kit](third-parties/release-kit)。发布包已包含更新所需的代码。
+## Quick Start：发一段话给 Agent，参考社区做出一个好 Alpha
+
+装好 `wqb` 并登录（`wqb auth login`）后，直接把下面这段话发给 Agent。它会用 `wqb` 浏览 BRAIN 社区讨论、核对本账号字段权限、跑回测并按社区公认标准做针对性优化，且不会擅自提交。
+
+```text
+请使用 `wqb` CLI（不熟悉的子命令随时用 `--help` 查看）帮我参考 WorldQuant BRAIN 社区的讨论，做出一个社区公认标准下的优质 Regular Alpha：
+1. 先运行 `wqb auth status` 检查登录状态；如果未登录，先停下来让我完成 `wqb auth login`。
+2. 用 `wqb community`（如果本地已同步论坛库，也可以用 `wqb sqlitecom`）搜索并阅读社区里高赞、高讨论度的帖子和评论，提取社区对「好 Alpha」的评价标准以及 1–2 个有清晰经济逻辑的构造思路（务必读正文和评论，不只看标题）。
+3. 选定一个经济假设，用 `wqb data fields` 和 `wqb data operators` 核对当前账号里相关字段和算子的可用性。
+4. 编写合法的 FASTEXPR 回测 JSON，先用 `wqb simu create --dry-run` 校验，再运行真实回测 `wqb simu create --output result.json`。
+5. 用 `wqb quick alpha-report <ALPHA_ID>` 查看完整体检（平台检查、Sharpe、Fitness、Turnover、分年表现和相关性）。如果未通过检查或指标未达到社区标准，基于经济逻辑做最多 3 轮针对性优化。
+6. 最终汇报：参考的帖子 ID/链接、经济逻辑、最终表达式、回测参数、Alpha ID 和关键指标。未经我明确确认，不要执行 `wqb alpha submit`。
+```
 
 ## 常用命令
 

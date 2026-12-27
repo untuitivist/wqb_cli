@@ -117,18 +117,12 @@ wqb upgrade
 
 Run `wqb upgrade --rollback` to restore the previous local version. npm updates reuse the bundled Python and dependencies. To refresh the runtime, install a new `.tgz` with the original `--prefix`. [Upgrade options](resources/docs/commands/upgrade/README.md)
 
-## Quick Start: Build a Community-Backed Alpha with an Agent
+## Quick Start: One Sentence to a Community-Backed Alpha
 
-Once `wqb` is installed and signed in (`wqb auth login`), copy this prompt to your agent. It will inspect BRAIN community posts, check field availability in your account, simulate an Alpha, and iterate toward community quality standards without auto-submitting.
+Once `wqb` is installed and signed in (`wqb auth login`), send this single prompt to your agent in a clean session:
 
 ```text
-Use the `wqb` CLI (check `--help` on each subcommand as needed) to build a strong Regular Alpha grounded in WorldQuant BRAIN community discussions:
-1. Run `wqb auth status` first. If I am not signed in, stop and ask me to run `wqb auth login`.
-2. Browse the BRAIN community with `wqb community` (or `wqb sqlitecom` if a local forum database is already synced). Find high-signal posts and comments discussing solid Alpha ideas, templates, or evaluation standards, and read the full post bodies and comments—not just titles.
-3. Summarize the community's criteria for a good Alpha and pick one clear economic hypothesis. Verify that the required fields and operators are available in my account using `wqb data fields` and `wqb data operators`.
-4. Draft a valid FASTEXPR simulation JSON, preview it with `wqb simu create --dry-run`, then run a live simulation with `wqb simu create --output result.json`.
-5. Inspect the resulting Alpha with `wqb quick alpha-report <ALPHA_ID>` (checks, Sharpe, Fitness, turnover, yearly stats, and correlations). If checks fail or metrics miss the community standard, make targeted hypothesis-driven refinements (up to 3 iterations).
-6. Report the source post IDs/links, economic logic, final expression, simulation settings, Alpha ID, and key metrics. Do NOT submit the Alpha (`wqb alpha submit`) unless I explicitly confirm.
+Using only the `wqb` CLI (do not read local research notes; check `--help` as needed), first read high-signal BRAIN community posts and comments to understand what makes a good Alpha and current platform rules, then research, simulate, and iterate from scratch to produce one community-standard Regular Alpha using my account's available fields, and report the source posts, economic rationale, expression, settings, Alpha ID, and full report (do not submit yet).
 ```
 
 ## Common commands

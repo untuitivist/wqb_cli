@@ -116,18 +116,12 @@ wqb upgrade
 
 需要回退时，运行 `wqb upgrade --rollback`。npm 安装沿用自带的 Python 和依赖。需要更新运行环境时，用原来的 `--prefix` 安装新版 `.tgz`。[更新说明](resources/docs/commands/upgrade/README.md)
 
-## Quick Start：发一段话给 Agent，参考社区做出一个好 Alpha
+## Quick Start：一句话让 Agent 参考社区做出好 Alpha
 
-装好 `wqb` 并登录（`wqb auth login`）后，直接把下面这段话发给 Agent。它会用 `wqb` 浏览 BRAIN 社区讨论、核对本账号字段权限、跑回测并按社区公认标准做针对性优化，且不会擅自提交。
+装好 `wqb` 并登录（`wqb auth login`）后，在新会话里直接把这一句话发给 Agent：
 
 ```text
-请使用 `wqb` CLI（不熟悉的子命令随时用 `--help` 查看）帮我参考 WorldQuant BRAIN 社区的讨论，做出一个社区公认标准下的优质 Regular Alpha：
-1. 先运行 `wqb auth status` 检查登录状态；如果未登录，先停下来让我完成 `wqb auth login`。
-2. 用 `wqb community`（如果本地已同步论坛库，也可以用 `wqb sqlitecom`）搜索并阅读社区里高赞、高讨论度的帖子和评论，提取社区对「好 Alpha」的评价标准以及 1–2 个有清晰经济逻辑的构造思路（务必读正文和评论，不只看标题）。
-3. 选定一个经济假设，用 `wqb data fields` 和 `wqb data operators` 核对当前账号里相关字段和算子的可用性。
-4. 编写合法的 FASTEXPR 回测 JSON，先用 `wqb simu create --dry-run` 校验，再运行真实回测 `wqb simu create --output result.json`。
-5. 用 `wqb quick alpha-report <ALPHA_ID>` 查看完整体检（平台检查、Sharpe、Fitness、Turnover、分年表现和相关性）。如果未通过检查或指标未达到社区标准，基于经济逻辑做最多 3 轮针对性优化。
-6. 最终汇报：参考的帖子 ID/链接、经济逻辑、最终表达式、回测参数、Alpha ID 和关键指标。未经我明确确认，不要执行 `wqb alpha submit`。
+请只用 `wqb` CLI（不看本地历史研究笔记，随时用 `--help` 查用法），先读社区高赞帖和评论搞清楚“什么是好 Alpha”以及当前平台规则，再结合我的账号权限从零独立研究、回测并迭代出一个符合社区公认标准的优质 Regular Alpha，最后给出帖子依据、经济逻辑、表达式、设置、Alpha ID 与完整体检结果（先不要提交）。
 ```
 
 ## 常用命令

@@ -12,7 +12,7 @@
     "https://platform.worldquantbrain.com/static/js/5752.38e60c55.js",
     "https://platform.worldquantbrain.com/static/js/index.d2b7053a.js"
   ],
-  "description": "Announcement collection and read-state operations.",
+  "description": "Legacy path. Use wqb user messages --type ANNOUNCEMENT for the current feed.",
   "safe_probe": true,
   "params": {},
   "request_body": null,

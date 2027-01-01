@@ -10,12 +10,6 @@ wqb alpha check <alpha_id> --max-wait-seconds 900 --output <output.json>
 
 `alpha check` follows `Retry-After` by default and returns only when the check body is ready, the request fails, or the wait reaches `--max-wait-seconds`.
 
-Generic API equivalent:
-
-```powershell
-wqb api call GET "/alphas/{alpha_id}/check" --input <input.json> --output <output.json>
-```
-
 Important checks include:
 
 - `LOW_SHARPE`

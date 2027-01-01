@@ -1,0 +1,17 @@
+{
+  "path": "/users/{user_id}/resume",
+  "url_template": "https://api.worldquantbrain.com/users/{user_id}/resume",
+  "methods": [
+    "GET"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Download a resume",
+  "safe_probe": false,
+  "params": {},
+  "request_body": null,
+  "notes": [
+    "Use a native command from wqb find /users/{user_id}/resume. Write operations were not executed."
+  ]
+}

@@ -5,7 +5,7 @@
 - Sources: `observed_platform, platform_frontend`
 - Safe probe: `False`
 - Description: Super selection simulation. / Discovered from platform frontend bundle.
-- Request body: POST creates simulation.
+- Preview the pool with `wqb simu super-selection --selection own --region USA --delay 1 --universe TOP3000 --selection-handling POSITIVE --selection-limit 10 --limit 3`. The 2027-01-01 OPTIONS response advertised GET, HEAD and OPTIONS. The CLI retains the earlier POST option for compatibility.
 
 ## Probe
 

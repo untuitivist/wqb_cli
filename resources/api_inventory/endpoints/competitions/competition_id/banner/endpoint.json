@@ -1,0 +1,31 @@
+{
+  "path": "/competitions/{competition_id}/banner",
+  "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/banner",
+  "methods": [
+    "GET",
+    "HEAD"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Download a competition banner to a new file.",
+  "safe_probe": true,
+  "params": {},
+  "request_body": null,
+  "notes": [
+    "Use a native command from wqb find /competitions/{competition_id}/banner. Write operations were not executed."
+  ],
+  "live_probe": {
+    "path": "/competitions/{competition_id}/banner",
+    "method": "GET",
+    "status_code": 200,
+    "advertised_methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
+    "verification": "READ",
+    "mutating_methods_executed": false
+  }
+}

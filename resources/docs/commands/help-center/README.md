@@ -69,21 +69,19 @@ make the partial result explicit. Previously fetched items and the resume link
 remain available. HTTP failure on a later page preserves its error envelope and
 the successful pages. No automatic database import is performed.
 
-## Raw API and Offline Inspection
+## Finding a native command and inspecting the inventory
 
 ```text
 wqb help-center api stats
 wqb help-center api list --prefix /api/v2/help_center
 wqb help-center api show "/api/v2/help_center/{locale}/articles/{article_id}.json"
 wqb help-center api params "/api/v2/help_center/articles/search.json"
-wqb help-center api call GET "/api/v2/help_center/{locale}/articles/{article_id}.json" --var locale=en-us --var article_id=38927747787031 --dry-run
-wqb help-center api call GET "/api/v2/help_center/articles/search.json" --param query=Themes --param locale=en-us
+wqb find GET /api/v2/help_center/articles/search.json
+wqb help-center get 38927747787031 --locale en-us --dry-run
+wqb help-center search Themes --locale en-us
 ```
 
-Raw calls can use `--input` with `path_vars` and `params`. `--var` and `--param`
-override file values. Only registered GET endpoints are callable; JSON request
-bodies are rejected. Inventory inspection and all `--dry-run` requests are offline
-and do not construct an authenticated client.
+Use the matching `help-center` command and its `--param` option first. Reserve raw reads for a confirmed gap. Inventory inspection and request previews run offline.
 
 ## Authentication and Safety
 

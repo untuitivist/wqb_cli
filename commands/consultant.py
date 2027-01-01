@@ -4,7 +4,7 @@ import argparse
 
 from ..core.auth import session_from_cookies
 from ..core.client import WqbClient
-from ..core.io import write_json
+from ..core.io import parse_key_values, write_json
 from ..core.registry import EndpointRegistry
 
 
@@ -32,8 +32,17 @@ def add_consultant_parser(subparsers: argparse._SubParsersAction) -> None:
 
     boards_parser = consultant_sub.add_parser("boards", help="Consultant board commands")
     boards_sub = boards_parser.add_subparsers(dest="boards_command", required=True)
-    leader_parser = boards_sub.add_parser("leader", help="GET /consultant/boards/leader")
-    leader_parser.add_argument("--output", help="Write JSON result to file")
+    for name in ("list", "leader", "spc", "genius"):
+        path = "/consultant/boards" if name == "list" else f"/consultant/boards/{name}"
+        board = boards_sub.add_parser(name, help=f"GET/OPTIONS {path}")
+        board.set_defaults(board_path=path)
+        board.add_argument("--method", choices=["GET", "OPTIONS"], default="GET")
+        board.add_argument("--date", help="Quarter start date, e.g. 2026-10-01")
+        board.add_argument("--user", help="User ID")
+        for option in ("aggregate", "board", "order", "limit", "offset"):
+            board.add_argument("--" + option)
+        board.add_argument("--param", action="append", help="Extra query parameter KEY=VALUE")
+        board.add_argument("--output", help="Write JSON result to file")
 
 
 def handle_consultant(args: argparse.Namespace, registry: EndpointRegistry) -> int:
@@ -62,12 +71,13 @@ def handle_consultant(args: argparse.Namespace, registry: EndpointRegistry) -> i
         write_json(result, args.output)
         return 0
     if args.consultant_command == "boards":
-        if args.boards_command == "leader":
-            endpoint = registry.get("/consultant/boards/leader")
-            client = WqbClient(registry, session_from_cookies(args.cookies))
-            prepared = client.prepare(endpoint, "GET")
-            result = client.call(prepared)
-            write_json(result, args.output)
-            return 0
-        raise AssertionError(args.boards_command)
+        params = parse_key_values(args.param)
+        for key in ("date", "user", "aggregate", "board", "order", "limit", "offset"):
+            if getattr(args, key) is not None:
+                params[key] = getattr(args, key)
+        client = WqbClient(registry, session_from_cookies(args.cookies))
+        prepared = client.prepare(registry.get(args.board_path), args.method, params=params)
+        result = client.call(prepared)
+        write_json(result, args.output)
+        return 0 if result.get("ok") else 1
     raise AssertionError(args.consultant_command)

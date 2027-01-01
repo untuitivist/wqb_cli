@@ -11,6 +11,7 @@ from ..core.io import parse_key_values, read_json_file, write_json
 from ..core.os_alphas import field_usage, sync_os
 from ..core.paths import DEFAULT_OS_DB
 from ..core.registry import EndpointRegistry
+from .resources import add_resource
 from .common import add_range_argument, put_bool_if_set, put_if_set, put_range_if_set
 
 ALPHA_RANGE_FILTERS = [
@@ -94,6 +95,10 @@ ALPHA_DETAIL_QUERIES = {
     "related": "/alphas/{alpha_id}/alphas",
     "pnl": "/alphas/{alpha_id}/recordsets/pnl",
     "sharpe": "/alphas/{alpha_id}/recordsets/sharpe",
+    "turnover": "/alphas/{alpha_id}/recordsets/turnover",
+    "compare": "/users/self/alphas/{alpha_id}/before-and-after-performance",
+    "competition-compare": "/competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance",
+    "team-compare": "/teams/{team_id}/alphas/{alpha_id}/before-and-after-performance",
     "yearly-stats": "/alphas/{alpha_id}/recordsets/yearly-stats",
     "performance-comparison": "/alphas/{alpha_id}/performance-comparison",
 }
@@ -109,6 +114,9 @@ CORRELATION_PATHS = {
 def add_alpha_parser(subparsers: argparse._SubParsersAction) -> None:
     alpha = subparsers.add_parser("alpha", help="Alpha API commands")
     alpha_sub = alpha.add_subparsers(dest="alpha_command", required=True)
+    add_resource(alpha_sub, "submit-status", "GET /alphas/{alpha_id}/submit", "Read an existing submission status")
+    tutorial = add_resource(alpha_sub, "tutorial", "GET /alphas/{alpha_id}/tutorial", "Read the Alpha tutorial")
+    tutorial.set_defaults(request_headers={"Accept": "application/json;version=3.0"})
 
     sync = alpha_sub.add_parser("os-sync", help="Sync your ACTIVE Alphas by submission time")
     sync.add_argument("--since", help="First submission date, YYYY-MM-DD (New York time)")
@@ -191,7 +199,14 @@ def add_alpha_parser(subparsers: argparse._SubParsersAction) -> None:
 
     for name, path in ALPHA_DETAIL_QUERIES.items():
         parser = alpha_sub.add_parser(name, help=f"GET {path}")
+        if name == "compare":
+            parser.description = "Compare portfolio performance before and after adding an unsubmitted Alpha."
+        if name == "competition-compare":
+            parser.add_argument("competition_id")
+        if name == "team-compare":
+            parser.add_argument("team_id")
         parser.add_argument("alpha_id", help="Alpha id")
+        parser.add_argument("--param", action="append", help="Query parameter KEY=VALUE")
         _add_wait_argument(parser)
         parser.add_argument("--output", help="Write JSON result to file")
 
@@ -277,7 +292,7 @@ def handle_alpha(args: argparse.Namespace, registry: EndpointRegistry) -> int:
         prepared = client.prepare(endpoint, "GET", params=params)
         result = client.call(prepared)
         write_json(result, args.output)
-        return 0
+        return 0 if result.get("ok") else 1
     if args.alpha_command == "patch":
         endpoint = registry.get("/alphas/{alpha_id}")
         prepared = client.prepare(
@@ -314,8 +329,10 @@ def handle_alpha(args: argparse.Namespace, registry: EndpointRegistry) -> int:
         path_vars = {"alpha_id": args.alpha_id}
     else:
         path = ALPHA_DETAIL_QUERIES[args.alpha_command]
-        path_vars = {"alpha_id": args.alpha_id}
-    prepared = client.prepare(registry.get(path), "GET", path_vars=path_vars)
+        path_vars = {key: getattr(args, key) for key in registry.get(path).variables}
+    prepared = client.prepare(
+        registry.get(path), "GET", path_vars=path_vars, params=parse_key_values(getattr(args, "param", None)),
+    )
     result = _call_waiting_alpha(client, prepared, args.max_wait_seconds)
     write_json(result, args.output)
     return 0 if result.get("ok") else 1

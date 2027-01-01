@@ -1,0 +1,21 @@
+{
+  "path": "/tags/{tag_id}",
+  "url_template": "https://api.worldquantbrain.com/tags/{tag_id}",
+  "methods": [
+    "DELETE",
+    "GET",
+    "PATCH"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Read, edit or delete an Alpha list.",
+  "safe_probe": true,
+  "params": {},
+  "request_body": {
+    "PATCH": "JSON object with changed tag fields"
+  },
+  "notes": [
+    "Use a native command from wqb find /tags/{tag_id}. Write operations were not executed."
+  ]
+}

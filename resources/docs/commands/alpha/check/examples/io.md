@@ -1,18 +1,12 @@
 # File IO Example
 
-Command
+The native command follows Retry-After. The sample files show a pending response and a completed response.
 
 ```powershell
-wqb api call GET "/alphas/{alpha_id}/check" --input "resources/docs/commands/alpha/check/fixtures/alpha_check_input.json" --output alpha_check_retry_after_output.json
+wqb alpha check YPNOpk3W --max-wait-seconds 900 --output alpha_check_output.json
 ```
 
-Retry command:
-
-```powershell
-wqb api call GET "/alphas/{alpha_id}/check" --input "resources/docs/commands/alpha/check/fixtures/alpha_check_input.json" --output alpha_check_output.json
-```
-
-Input file
+Reference parameters
 
 ```text
 resources/docs/commands/alpha/check/fixtures/alpha_check_input.json

@@ -3,10 +3,10 @@
 Command
 
 ```powershell
-wqb api call GET "/alphas/{alpha_id}/recordsets/{record_set_name}" --input "resources/docs/commands/alpha/recordsets/fixtures/recordset_input.json" --output yearly_stats_output.json
+wqb alpha yearly-stats YPNOpk3W --output yearly_stats_output.json
 ```
 
-Input file
+Reference parameters
 
 ```text
 resources/docs/commands/alpha/recordsets/fixtures/recordset_input.json

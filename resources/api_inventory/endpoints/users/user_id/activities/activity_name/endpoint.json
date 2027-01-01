@@ -9,7 +9,7 @@
     "https://platform.worldquantbrain.com/static/js/5752.38e60c55.js",
     "https://platform.worldquantbrain.com/static/js/index.d2b7053a.js"
   ],
-  "description": "Named user activity history, including base-payment, other-payment, referrals, simulations and submissions.",
+  "description": "User activity. Base Payment uses Accept: application/json;version=3.0 for Regular and Super amounts.",
   "safe_probe": true,
   "params": {
     "date>": "Inclusive lower date bound observed as date>=YYYY-MM-DD in the frontend",

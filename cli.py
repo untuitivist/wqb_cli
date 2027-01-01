@@ -16,10 +16,12 @@ from .commands.help_center import add_help_center_parser, handle_help_center
 from .commands.sqlitecom import add_sqlitecom_parser, handle_sqlitecom
 from .commands.data import add_data_parser, handle_data
 from .commands.docs import add_docs_parser, handle_docs
+from .commands.discovery import add_search_options, find_commands, search_argv, suggest_native
 from .commands.event import add_event_parser, handle_event
 from .commands.errors import add_errors_parser, handle_errors
 from .commands.platform import add_platform_parser, handle_platform
 from .commands.research import add_research_parsers, handle_research
+from .commands.resources import add_tag_and_team_parsers, handle_resource
 from .commands.search import add_search_parser, handle_search
 from .commands.shortcut import add_shortcut_parser, handle_shortcut
 from .commands.simu import add_simu_parser, handle_simu
@@ -37,13 +39,20 @@ from . import __version__
 
 
 def build_parser(plugins: Iterable[CliPlugin] | None = None) -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="wqb", description="Agent-first WorldQuant BRAIN API CLI")
+    parser = argparse.ArgumentParser(
+        prog="wqb",
+        description="Find a native command offline: wqb find <task> or wqb --help <task>. "
+                    "Try 'wqb find portfolio' or 'wqb find /users/self/themes'. "
+                    "Use native commands first. Reserve api call for uncovered requests.",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--registry", help="Path to api_inventory_complete.json")
     parser.add_argument("--cookies", help="Path to cookies.json under the local auth directory")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    api = sub.add_parser("api", help="Call API endpoints from the registry")
+    find = sub.add_parser("find", help="Find commands by task, option or API path (English or Chinese, offline)")
+    add_search_options(find)
+    api = sub.add_parser("api", help="Inspect the registry. Try 'wqb find <task>' first")
     api_sub = api.add_subparsers(dest="api_command", required=True)
 
     stats_parser = api_sub.add_parser("stats", help="Show registry statistics")
@@ -61,7 +70,10 @@ def build_parser(plugins: Iterable[CliPlugin] | None = None) -> argparse.Argumen
     params_parser.add_argument("path")
     params_parser.add_argument("--output", help="Write JSON result to file")
 
-    call_parser = api_sub.add_parser("call", help="Execute an endpoint call")
+    call_parser = api_sub.add_parser(
+        "call", help="Fallback for requests without a native command",
+        description="Check 'wqb find METHOD /path' first. Use a native command when it covers the request.",
+    )
     call_parser.add_argument("method")
     call_parser.add_argument("path")
     call_parser.add_argument("--var", action="append", help="Template variable KEY=VALUE")
@@ -109,6 +121,7 @@ def build_parser(plugins: Iterable[CliPlugin] | None = None) -> argparse.Argumen
     add_simu_parser(sub)
     add_scope_parser(sub)
     add_suggest_parser(sub)
+    add_tag_and_team_parsers(sub)
     add_tutorial_parser(sub)
     add_user_parser(sub)
     add_upgrade_parser(sub)
@@ -244,14 +257,22 @@ def main(argv: list[str] | None = None) -> None:
     except PluginLoadError as exc:
         write_json({"ok": False, "error_type": type(exc).__name__, "detail": str(exc)})
         sys.exit(1)
-    args = parser.parse_args(argv)
+    args = parser.parse_args(search_argv(sys.argv[1:] if argv is None else argv))
     try:
+        if args.command == "find" or (args.command == "docs" and args.docs_command == "search"):
+            sys.exit(find_commands(parser, args))
+        if any(getattr(args, name, None) == "call" for name in (
+            "api_command", "community_api_command", "help_center_api_command"
+        )):
+            suggest_native(parser, args)
         plugin = getattr(args, "_wqb_plugin", None)
         if plugin is not None:
             code = plugin.handle(
                 args,
                 PluginContext(registry_path=args.registry, cookies_path=args.cookies),
             )
+        elif hasattr(args, "resource_route"):
+            code = handle_resource(args, load_registry(args))
         elif args.command == "api":
             code = handle_api(args)
         elif args.command == "account":

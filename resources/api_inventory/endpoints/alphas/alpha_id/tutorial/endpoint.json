@@ -1,0 +1,17 @@
+{
+  "path": "/alphas/{alpha_id}/tutorial",
+  "url_template": "https://api.worldquantbrain.com/alphas/{alpha_id}/tutorial",
+  "methods": [
+    "GET"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Read the Alpha tutorial with Accept: application/json;version=3.0.",
+  "safe_probe": true,
+  "params": {},
+  "request_body": null,
+  "notes": [
+    "Use a native command from wqb find /alphas/{alpha_id}/tutorial. Write operations were not executed."
+  ]
+}

@@ -9,21 +9,7 @@ wqb auth login
 wqb auth status
 ```
 
-The CLI saves session cookies under `local/auth/` in the installed package. To use a `.env` file, put `WQB_EMAIL` and `WQB_PASSWORD` in `local/.env`. A matching keyring password takes precedence. Find the path with
-
-```powershell
-python -I -c "from wqb_cli.core.paths import DEFAULT_ENV_PATH; print(DEFAULT_ENV_PATH)"
-```
-
-For the raw API, use `wqb api call POST /authentication --env-auth --input login.json`. The request file only needs the expiry.
-
-```json
-{
-  "json": {
-    "expiry": 3600
-  }
-}
-```
+Run `wqb config paths` to locate the active configuration and credentials directory. Set the requested session duration with `wqb auth login --expiry 3600`.
 
 Successful login
 

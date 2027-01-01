@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-21T16:08:26.074426+00:00",
+  "generated_at": "2027-01-01T05:35:41.541686+00:00",
   "base_url": "https://api.worldquantbrain.com",
   "safety_policy": {
     "auto_probed_methods": [
@@ -20,7 +20,7 @@
     "event_id": "zO8y3jm",
     "user_id": "JL40454"
   },
-  "endpoint_count": 127,
+  "endpoint_count": 151,
   "probed_count": 61,
   "usable_get_count": 31,
   "endpoints": [
@@ -556,6 +556,69 @@
           }
         }
       }
+    },
+    {
+      "path": "/agreements/{agreement_id}/accept",
+      "url_template": "https://api.worldquantbrain.com/agreements/{agreement_id}/accept",
+      "methods": [
+        "POST"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Accept an agreement",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "The platform client sends POST without a request body.",
+        "Use a native command from wqb find /agreements/{agreement_id}/accept. Write operations were not executed."
+      ]
+    },
+    {
+      "path": "/agreements/{agreement_id}/agreement",
+      "url_template": "https://api.worldquantbrain.com/agreements/{agreement_id}/agreement",
+      "methods": [
+        "GET"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Read an agreement by ID",
+      "safe_probe": true,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /agreements/{agreement_id}/agreement. Write operations were not executed."
+      ],
+      "read_examples": [
+        {
+          "path": "/agreements/privacy-policy/agreement",
+          "status_code": 200
+        },
+        {
+          "path": "/agreements/referral-agreement/agreement",
+          "status_code": 200
+        }
+      ]
+    },
+    {
+      "path": "/agreements/{agreement_id}/reject",
+      "url_template": "https://api.worldquantbrain.com/agreements/{agreement_id}/reject",
+      "methods": [
+        "POST"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Reject an agreement",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "The platform client sends POST without a request body.",
+        "Use a native command from wqb find /agreements/{agreement_id}/reject. Write operations were not executed."
+      ]
     },
     {
       "path": "/alphas",
@@ -6667,6 +6730,23 @@
       }
     },
     {
+      "path": "/alphas/{alpha_id}/tutorial",
+      "url_template": "https://api.worldquantbrain.com/alphas/{alpha_id}/tutorial",
+      "methods": [
+        "GET"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Read the Alpha tutorial with Accept: application/json;version=3.0.",
+      "safe_probe": true,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /alphas/{alpha_id}/tutorial. Write operations were not executed."
+      ]
+    },
+    {
       "path": "/authentication",
       "url_template": "https://api.worldquantbrain.com/authentication",
       "methods": [
@@ -7907,8 +7987,12 @@
       "description": "List or create Systematic Predictions Challenge prompt submissions.",
       "safe_probe": true,
       "params": {
-        "limit": "optional integer; pagination size",
-        "offset": "optional integer; pagination offset"
+        "limit": "Page size",
+        "offset": "Result offset",
+        "modelFamily": "Exact model ID",
+        "status": "Submission status",
+        "weight>": "Lower bound",
+        "weight<": "Upper bound"
       },
       "request_body": {
         "POST": {
@@ -7916,25 +8000,25 @@
             "name",
             "prompt",
             "sampleOutput",
-            "model",
-            "modelVersion",
+            "modelFamily",
             "weight",
             "updateFrequency"
           ],
           "properties": {
             "name": "string, max 200",
             "prompt": "string, max 10000",
-            "sampleOutput": "string, max 10000",
-            "model": "choice returned by OPTIONS",
-            "modelVersion": "string, max 100",
+            "sampleOutput": "JSON encoded as a string, max 100000",
+            "modelFamily": "string, max 100; exact model ID from submission-options",
             "weight": "decimal from 0 to 1, rounded to 2 places",
-            "updateFrequency": "quarterly, monthly, weekly, or daily"
+            "updateFrequency": "choice from submission-options"
           }
         }
       },
       "notes": [
         "Authentication is required.",
-        "POST creates a remote submission and was documented from OPTIONS and frontend code but not executed during inventory validation."
+        "POST creates a remote submission and was documented from OPTIONS and frontend code but not executed during inventory validation.",
+        "Current POST schema comes from submission-options. Fetch current choices at runtime.",
+        "Historical probe and test_results retain the original model and modelVersion fields. The current request uses modelFamily."
       ],
       "probe": {
         "probed": true,
@@ -8037,7 +8121,7 @@
           "HEAD",
           "OPTIONS"
         ],
-        "observed_at": "2026-09-21T16:08:26.074426+00:00",
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
         "verification": "OPTIONS_METADATA",
         "mutating_methods_executed": false
       },
@@ -8064,14 +8148,9 @@
             "type": "string",
             "required": true,
             "readOnly": false,
-            "maxLength": 10000
+            "maxLength": 100000
           },
-          "model": {
-            "type": "choice",
-            "required": true,
-            "readOnly": false
-          },
-          "modelVersion": {
+          "modelFamily": {
             "type": "string",
             "required": true,
             "readOnly": false,
@@ -8082,7 +8161,8 @@
             "required": true,
             "readOnly": false,
             "minValue": 0.0,
-            "maxValue": 1.0
+            "maxValue": 1.0,
+            "rounding": 2
           },
           "updateFrequency": {
             "type": "choice",
@@ -8309,6 +8389,24 @@
       }
     },
     {
+      "path": "/competitions/{competition_id}/accept",
+      "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/accept",
+      "methods": [
+        "POST"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Accept the competition agreement",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "The platform client sends POST without a request body.",
+        "Use a native command from wqb find /competitions/{competition_id}/accept. Write operations were not executed."
+      ]
+    },
+    {
       "path": "/competitions/{competition_id}/agreement",
       "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/agreement",
       "methods": [
@@ -8382,6 +8480,54 @@
         "advertised_methods": [],
         "observed_at": "2026-09-21T16:08:26.074426+00:00",
         "verification": "ADVERTISED_ONLY",
+        "mutating_methods_executed": false
+      }
+    },
+    {
+      "path": "/competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance",
+      "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance",
+      "methods": [
+        "GET"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Compare portfolio performance with and without an Alpha in a competition.",
+      "safe_probe": true,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance. Write operations were not executed."
+      ]
+    },
+    {
+      "path": "/competitions/{competition_id}/banner",
+      "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/banner",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Download a competition banner to a new file.",
+      "safe_probe": true,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /competitions/{competition_id}/banner. Write operations were not executed."
+      ],
+      "live_probe": {
+        "path": "/competitions/{competition_id}/banner",
+        "method": "GET",
+        "status_code": 200,
+        "advertised_methods": [
+          "GET",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "verification": "READ",
         "mutating_methods_executed": false
       }
     },
@@ -8497,6 +8643,100 @@
         "observed_at": "2026-09-21T16:08:26.074426+00:00",
         "verification": "ADVERTISED_ONLY",
         "mutating_methods_executed": false
+      }
+    },
+    {
+      "path": "/competitions/{competition_id}/icon",
+      "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/icon",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Download a competition icon to a new file.",
+      "safe_probe": true,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /competitions/{competition_id}/icon. Write operations were not executed."
+      ],
+      "live_probe": {
+        "path": "/competitions/{competition_id}/icon",
+        "method": "GET",
+        "status_code": 200,
+        "advertised_methods": [
+          "GET",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "verification": "READ",
+        "mutating_methods_executed": false
+      }
+    },
+    {
+      "path": "/competitions/{competition_id}/reject",
+      "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/reject",
+      "methods": [
+        "POST"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Reject the competition agreement",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "The platform client sends POST without a request body.",
+        "Use a native command from wqb find /competitions/{competition_id}/reject. Write operations were not executed."
+      ]
+    },
+    {
+      "path": "/competitions/{competition_id}/submissions",
+      "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/submissions",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Read submissions or upload a non-SPC competition file.",
+      "safe_probe": true,
+      "params": {
+        "limit": "Page size",
+        "offset": "Result offset"
+      },
+      "request_body": {
+        "POST": {
+          "content_type": "multipart/form-data",
+          "submission": "JSON string with description",
+          "file": "Binary file"
+        }
+      },
+      "notes": [
+        "Use a native command from wqb find /competitions/{competition_id}/submissions. Write operations were not executed."
+      ],
+      "live_probe": {
+        "path": "/competitions/{competition_id}/submissions",
+        "method": "OPTIONS",
+        "status_code": 405,
+        "advertised_methods": [
+          "GET",
+          "POST",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "verification": "ADVERTISED_ONLY",
+        "mutating_methods_executed": false
+      },
+      "read_status": {
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "status_code": 403
       }
     },
     {
@@ -9247,6 +9487,160 @@
         "observed_at": "2026-09-21T16:08:26.074426+00:00",
         "verification": "ADVERTISED_ONLY",
         "mutating_methods_executed": false
+      }
+    },
+    {
+      "path": "/consultant/boards/genius",
+      "url_template": "https://api.worldquantbrain.com/consultant/boards/genius",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Quarterly Genius leaderboard.",
+      "safe_probe": true,
+      "params": {
+        "limit": "Page size",
+        "offset": "Result offset",
+        "date": "Quarter start date",
+        "aggregate": "e.g. user",
+        "user": "User ID",
+        "order": "Sort expression"
+      },
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /consultant/boards/genius. Write operations were not executed."
+      ],
+      "options_schema": {
+        "GET": {
+          "date": {
+            "type": "date",
+            "required": false,
+            "readOnly": false
+          },
+          "rank": {
+            "type": "integer",
+            "required": true,
+            "readOnly": false
+          },
+          "user": {
+            "type": "string",
+            "required": true,
+            "readOnly": false
+          },
+          "extras": {
+            "type": "choice",
+            "required": true,
+            "readOnly": false
+          },
+          "geniusLevel": {
+            "type": "choice",
+            "required": true,
+            "readOnly": false
+          },
+          "bestLevel": {
+            "type": "choice",
+            "required": true,
+            "readOnly": false
+          },
+          "alphaCount": {
+            "type": "integer",
+            "required": true,
+            "readOnly": false
+          },
+          "pyramidCount": {
+            "type": "integer",
+            "required": true,
+            "readOnly": false
+          },
+          "combinedAlphaPerformance": {
+            "type": "decimal",
+            "required": true,
+            "readOnly": false,
+            "rounding": 2
+          },
+          "combinedPowerPoolAlphaPerformance": {
+            "type": "decimal",
+            "required": true,
+            "readOnly": false,
+            "rounding": 2
+          },
+          "combinedSelectedAlphaPerformance": {
+            "type": "decimal",
+            "required": true,
+            "readOnly": false,
+            "rounding": 2
+          },
+          "combinedOsmosisPerformance": {
+            "type": "decimal",
+            "required": true,
+            "readOnly": false,
+            "rounding": 2
+          },
+          "operatorCount": {
+            "type": "integer",
+            "required": true,
+            "readOnly": false
+          },
+          "operatorAvg": {
+            "type": "decimal",
+            "required": true,
+            "readOnly": false,
+            "rounding": 2
+          },
+          "fieldCount": {
+            "type": "integer",
+            "required": true,
+            "readOnly": false
+          },
+          "fieldAvg": {
+            "type": "decimal",
+            "required": true,
+            "readOnly": false,
+            "rounding": 2
+          },
+          "communityActivity": {
+            "type": "decimal",
+            "required": true,
+            "readOnly": false,
+            "rounding": 1
+          },
+          "maxSimulationStreak": {
+            "type": "integer",
+            "required": true,
+            "readOnly": false
+          },
+          "country": {
+            "type": "choice",
+            "required": true,
+            "readOnly": false
+          },
+          "aggregate": {
+            "type": "choice",
+            "required": true,
+            "readOnly": false
+          }
+        }
+      },
+      "live_probe": {
+        "path": "/consultant/boards/genius",
+        "method": "OPTIONS",
+        "status_code": 200,
+        "advertised_methods": [
+          "GET",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "verification": "OPTIONS_METADATA",
+        "mutating_methods_executed": false
+      },
+      "read_status": {
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "status_code": 200
       }
     },
     {
@@ -13304,7 +13698,7 @@
         "https://platform.worldquantbrain.com/static/js/5752.38e60c55.js",
         "https://platform.worldquantbrain.com/static/js/index.d2b7053a.js"
       ],
-      "description": "Announcement collection and read-state operations.",
+      "description": "Legacy path. Use wqb user messages --type ANNOUNCEMENT for the current feed.",
       "safe_probe": true,
       "params": {},
       "request_body": null,
@@ -13383,7 +13777,7 @@
         "https://platform.worldquantbrain.com/static/js/5752.38e60c55.js",
         "https://platform.worldquantbrain.com/static/js/index.d2b7053a.js"
       ],
-      "description": "Notification collection and read-state operations.",
+      "description": "Legacy path. Use wqb user messages --type NOTIFICATION for the current feed.",
       "safe_probe": true,
       "params": {},
       "request_body": null,
@@ -13446,6 +13840,92 @@
             "readOnly": false
           }
         }
+      }
+    },
+    {
+      "path": "/messages/{message_id}",
+      "url_template": "https://api.worldquantbrain.com/messages/{message_id}",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "PATCH",
+        "PUT"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Read one message or change its read state.",
+      "safe_probe": true,
+      "params": {},
+      "request_body": {
+        "PATCH": {
+          "read": "boolean"
+        },
+        "PUT": {
+          "read": "boolean"
+        }
+      },
+      "notes": [
+        "Use a native command from wqb find /messages/{message_id}. Write operations were not executed."
+      ],
+      "options_schema": {
+        "PUT": {
+          "id": {
+            "type": "string",
+            "required": false,
+            "readOnly": true
+          },
+          "type": {
+            "type": "choice",
+            "required": false,
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "required": false,
+            "readOnly": true
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "readOnly": true
+          },
+          "dateCreated": {
+            "type": "datetime",
+            "required": false,
+            "readOnly": true
+          },
+          "tags": {
+            "type": "list",
+            "required": false,
+            "readOnly": true
+          },
+          "read": {
+            "type": "boolean",
+            "required": true,
+            "readOnly": false
+          }
+        }
+      },
+      "live_probe": {
+        "path": "/messages/{message_id}",
+        "method": "GET",
+        "status_code": 200,
+        "advertised_methods": [
+          "GET",
+          "PUT",
+          "PATCH",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "verification": "READ",
+        "mutating_methods_executed": false
+      },
+      "read_status": {
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "status_code": 200
       }
     },
     {
@@ -13634,6 +14114,23 @@
       }
     },
     {
+      "path": "/proto-user",
+      "url_template": "https://api.worldquantbrain.com/proto-user",
+      "methods": [
+        "POST"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Send a registration request",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /proto-user. Write operations were not executed."
+      ]
+    },
+    {
       "path": "/search",
       "url_template": "https://api.worldquantbrain.com/search",
       "methods": [
@@ -13644,10 +14141,13 @@
       "source": [
         "platform_frontend"
       ],
-      "description": "Global search. / Discovered from platform frontend bundle.",
+      "description": "Search BRAIN by content type and keyword.",
       "safe_probe": true,
       "params": {
-        "query": "search text"
+        "query": "search text",
+        "limit": "Page size",
+        "offset": "Result offset",
+        "type": "Return one section, e.g. message, tutorialpage or reference"
       },
       "request_body": null,
       "notes": [],
@@ -14399,11 +14899,23 @@
         "observed_platform",
         "platform_frontend"
       ],
-      "description": "Super selection simulation. / Discovered from platform frontend bundle.",
+      "description": "Preview Super Alpha selection using GET query parameters.",
       "safe_probe": false,
-      "params": {},
-      "request_body": "POST creates simulation.",
-      "notes": [],
+      "params": {
+        "limit": "Page size",
+        "offset": "Result offset",
+        "settings.region": "Region",
+        "settings.universe": "Universe",
+        "settings.delay": "Delay",
+        "settings.instrumentType": "Instrument type",
+        "selection": "Selection expression",
+        "selectionHandling": "Selection handling mode",
+        "selectionLimit": "Selection pool size"
+      },
+      "request_body": null,
+      "notes": [
+        "GET returns a paginated pool. The 2027-01-01 OPTIONS response advertised GET, HEAD and OPTIONS. POST is retained for older integrations."
+      ],
       "probe": {
         "probed": false,
         "probe_url": null,
@@ -14912,7 +15424,13 @@
         "observed_platform"
       ],
       "description": "Simulation status/details and cancellation (DELETE advertised in Allow response header).",
-      "success_statuses_by_method": {"DELETE": [200, 202, 204]},
+      "success_statuses_by_method": {
+        "DELETE": [
+          200,
+          202,
+          204
+        ]
+      },
       "safe_probe": false,
       "params": {},
       "request_body": null,
@@ -16085,7 +16603,7 @@
           "HEAD",
           "OPTIONS"
         ],
-        "observed_at": "2026-09-21T16:08:26.074426+00:00",
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
         "verification": "OPTIONS_METADATA",
         "mutating_methods_executed": false
       },
@@ -16109,6 +16627,61 @@
           }
         }
       }
+    },
+    {
+      "path": "/tags/{tag_id}",
+      "url_template": "https://api.worldquantbrain.com/tags/{tag_id}",
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Read, edit or delete an Alpha list.",
+      "safe_probe": true,
+      "params": {},
+      "request_body": {
+        "PATCH": "JSON object with changed tag fields"
+      },
+      "notes": [
+        "Use a native command from wqb find /tags/{tag_id}. Write operations were not executed."
+      ]
+    },
+    {
+      "path": "/tags/{tag_id}/correlations/inner",
+      "url_template": "https://api.worldquantbrain.com/tags/{tag_id}/correlations/inner",
+      "methods": [
+        "GET"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Read inner correlation for a list",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /tags/{tag_id}/correlations/inner. Write operations were not executed."
+      ]
+    },
+    {
+      "path": "/tags/{tag_id}/correlations/self",
+      "url_template": "https://api.worldquantbrain.com/tags/{tag_id}/correlations/self",
+      "methods": [
+        "GET"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Read self correlation for a list",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /tags/{tag_id}/correlations/self. Write operations were not executed."
+      ]
     },
     {
       "path": "/teams",
@@ -16277,6 +16850,184 @@
           }
         }
       }
+    },
+    {
+      "path": "/teams/{team_id}",
+      "url_template": "https://api.worldquantbrain.com/teams/{team_id}",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "PATCH",
+        "PUT"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Read team details, inspect settings or update the team.",
+      "safe_probe": true,
+      "params": {},
+      "request_body": {
+        "PATCH": "JSON object with changed team fields",
+        "PUT": "Team JSON object"
+      },
+      "notes": [
+        "Use a native command from wqb find /teams/{team_id}. Write operations were not executed."
+      ],
+      "options_schema": {
+        "GET": {
+          "id": {
+            "type": "string",
+            "required": false,
+            "readOnly": true
+          },
+          "type": {
+            "type": "choice",
+            "required": true,
+            "readOnly": false
+          },
+          "name": {
+            "type": "string",
+            "required": true,
+            "readOnly": false,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "choice",
+            "required": false,
+            "readOnly": true
+          },
+          "dateCreated": {
+            "type": "datetime",
+            "required": false,
+            "readOnly": true
+          },
+          "dateTerminated": {
+            "type": "datetime",
+            "required": false,
+            "readOnly": true
+          },
+          "members": {
+            "type": "field",
+            "required": true,
+            "readOnly": true,
+            "maxLength": 20
+          },
+          "creator": {
+            "type": "string",
+            "required": false,
+            "readOnly": true
+          },
+          "terminator": {
+            "type": "string",
+            "required": false,
+            "readOnly": true
+          }
+        }
+      },
+      "live_probe": {
+        "path": "/teams/{team_id}",
+        "method": "OPTIONS",
+        "status_code": 200,
+        "advertised_methods": [
+          "GET",
+          "PUT",
+          "PATCH",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "verification": "OPTIONS_METADATA",
+        "mutating_methods_executed": false
+      }
+    },
+    {
+      "path": "/teams/{team_id}/accept",
+      "url_template": "https://api.worldquantbrain.com/teams/{team_id}/accept",
+      "methods": [
+        "POST"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Accept team membership",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "The platform client sends POST without a request body.",
+        "Use a native command from wqb find /teams/{team_id}/accept. Write operations were not executed."
+      ]
+    },
+    {
+      "path": "/teams/{team_id}/agreement",
+      "url_template": "https://api.worldquantbrain.com/teams/{team_id}/agreement",
+      "methods": [
+        "GET"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Read the team agreement",
+      "safe_probe": true,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /teams/{team_id}/agreement. Write operations were not executed."
+      ]
+    },
+    {
+      "path": "/teams/{team_id}/alphas/{alpha_id}/before-and-after-performance",
+      "url_template": "https://api.worldquantbrain.com/teams/{team_id}/alphas/{alpha_id}/before-and-after-performance",
+      "methods": [
+        "GET"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Compare portfolio performance with and without an Alpha in a team.",
+      "safe_probe": true,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /teams/{team_id}/alphas/{alpha_id}/before-and-after-performance. Write operations were not executed."
+      ]
+    },
+    {
+      "path": "/teams/{team_id}/reject",
+      "url_template": "https://api.worldquantbrain.com/teams/{team_id}/reject",
+      "methods": [
+        "POST"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Reject team membership",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "The platform client sends POST without a request body.",
+        "Use a native command from wqb find /teams/{team_id}/reject. Write operations were not executed."
+      ]
+    },
+    {
+      "path": "/teams/{team_id}/terminate",
+      "url_template": "https://api.worldquantbrain.com/teams/{team_id}/terminate",
+      "methods": [
+        "POST"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Terminate team membership",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "The platform client sends POST without a request body.",
+        "Use a native command from wqb find /teams/{team_id}/terminate. Write operations were not executed."
+      ]
     },
     {
       "path": "/tutorial-pages",
@@ -22333,6 +23084,41 @@
       }
     },
     {
+      "path": "/users/self/themes",
+      "url_template": "https://api.worldquantbrain.com/users/self/themes",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Themes for the authenticated account.",
+      "safe_probe": true,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /users/self/themes. Write operations were not executed."
+      ],
+      "live_probe": {
+        "path": "/users/self/themes",
+        "method": "OPTIONS",
+        "status_code": 405,
+        "advertised_methods": [
+          "GET",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "verification": "ADVERTISED_ONLY",
+        "mutating_methods_executed": false
+      },
+      "read_status": {
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
+        "status_code": 200
+      }
+    },
+    {
       "path": "/users/self/tutorial/steps",
       "url_template": "https://api.worldquantbrain.com/users/self/tutorial/steps",
       "methods": [
@@ -23796,7 +24582,7 @@
         "https://platform.worldquantbrain.com/static/js/5752.38e60c55.js",
         "https://platform.worldquantbrain.com/static/js/index.d2b7053a.js"
       ],
-      "description": "Named user activity history, including base-payment, other-payment, referrals, simulations and submissions.",
+      "description": "User activity. Base Payment uses Accept: application/json;version=3.0 for Regular and Super amounts.",
       "safe_probe": true,
       "params": {
         "date>": "Inclusive lower date bound observed as date>=YYYY-MM-DD in the frontend",
@@ -25511,6 +26297,23 @@
       }
     },
     {
+      "path": "/users/{user_id}/resume",
+      "url_template": "https://api.worldquantbrain.com/users/{user_id}/resume",
+      "methods": [
+        "GET"
+      ],
+      "source": [
+        "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+      ],
+      "description": "Download a resume",
+      "safe_probe": false,
+      "params": {},
+      "request_body": null,
+      "notes": [
+        "Use a native command from wqb find /users/{user_id}/resume. Write operations were not executed."
+      ]
+    },
+    {
       "path": "/users/{user_id}/settings/simulation",
       "url_template": "https://api.worldquantbrain.com/users/{user_id}/settings/simulation",
       "methods": [
@@ -25610,7 +26413,7 @@
           "HEAD",
           "OPTIONS"
         ],
-        "observed_at": "2026-09-21T16:08:26.074426+00:00",
+        "observed_at": "2027-01-01T05:35:41.541686+00:00",
         "verification": "OPTIONS_METADATA",
         "mutating_methods_executed": false
       },
@@ -25903,48 +26706,44 @@
       }
     }
   ],
-  "previous_generated_at": "2026-07-16T08:57:52+00:00",
-  "method_case_count": 348,
+  "previous_generated_at": "2026-09-21T16:08:26.074426+00:00",
+  "method_case_count": 389,
   "latest_refresh": {
-    "observed_at": "2026-09-21T16:08:26.074426+00:00",
-    "previous_endpoint_count": 109,
-    "endpoint_count": 127,
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
+    "previous_endpoint_count": 127,
+    "endpoint_count": 151,
     "added_paths": [
-      "/agreements/privacy-policy",
-      "/agreements/referral-agreement",
-      "/alphas/{alpha_id}/recordsets/turnover",
-      "/data-fields/{field_id}/visualize",
-      "/messages/announcements",
-      "/messages/notifications",
-      "/users/self/activities/submissions",
-      "/users/self/alphas/{alpha_id}/before-and-after-performance",
-      "/users/self/streak",
-      "/users/self/tags",
-      "/users/{user_id}/activities/{activity_name}",
-      "/users/{user_id}/consultant",
-      "/users/{user_id}/consultant/summary",
-      "/users/{user_id}/osmosis/scale-points",
-      "/users/{user_id}/osmosis/scale-points/ALL",
-      "/users/{user_id}/osmosis/summary",
-      "/users/{user_id}/profile",
-      "/users/{user_id}/researcher"
+      "/agreements/{agreement_id}/accept",
+      "/agreements/{agreement_id}/agreement",
+      "/agreements/{agreement_id}/reject",
+      "/alphas/{alpha_id}/tutorial",
+      "/competitions/{competition_id}/accept",
+      "/competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance",
+      "/competitions/{competition_id}/banner",
+      "/competitions/{competition_id}/icon",
+      "/competitions/{competition_id}/reject",
+      "/competitions/{competition_id}/submissions",
+      "/consultant/boards/genius",
+      "/messages/{message_id}",
+      "/proto-user",
+      "/tags/{tag_id}",
+      "/tags/{tag_id}/correlations/inner",
+      "/tags/{tag_id}/correlations/self",
+      "/teams/{team_id}",
+      "/teams/{team_id}/accept",
+      "/teams/{team_id}/agreement",
+      "/teams/{team_id}/alphas/{alpha_id}/before-and-after-performance",
+      "/teams/{team_id}/reject",
+      "/teams/{team_id}/terminate",
+      "/users/self/themes",
+      "/users/{user_id}/resume"
     ],
-    "options_path_count": 131,
-    "status_counts": {
-      "405": 33,
-      "SKIPPED_NO_OBSERVED_ID": 8,
-      "200": 63,
-      "404": 21,
-      "400": 3,
-      "500": 3
-    },
     "frontend_sources": [
-      "https://platform.worldquantbrain.com/static/js/5752.38e60c55.js",
-      "https://platform.worldquantbrain.com/static/js/index.d2b7053a.js"
+      "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
     ],
-    "method_policy": "Allow methods are advertised capabilities, not proof of account permission or a successful live mutation. An OPTIONS 405 is recorded even if Allow advertises OPTIONS.",
-    "privacy": "New option snapshots contain schema shape only; account-specific choices, cookies, headers and response data are excluded.",
-    "limits": "Current inventory plus current frontend route references were checked. Unresolved resource IDs and routes absent from those sources are not claimed as exhaustively verified."
+    "method_policy": "Named business operations from the platform client, existing registry and authenticated read-only metadata. Allow alone does not establish permission.",
+    "privacy": "No user records or private choices retained.",
+    "limits": "Targeted reads and OPTIONS only. Platform-client references without live results are unverified."
   },
-  "historical_probe_metadata_note": "Top-level test_summary, samples, source_summary and community_sqlite describe the previous snapshot; latest_refresh and endpoint live_probe describe this refresh."
+  "historical_probe_metadata_note": "Samples, historical tests and probes retain their original scope. Check live_probe timestamps and read_status for current verification."
 }

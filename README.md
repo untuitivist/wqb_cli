@@ -10,17 +10,28 @@ English · [简体中文](README_CN.md)
 
 `wqb` is an unofficial command-line client for WorldQuant BRAIN. Search for a field, run a simulation and inspect the resulting Alpha from your terminal. For a batch of expressions, save progress in SQLite and pick up where you left off.
 
-Like a Skill, a CLI supports **progressive disclosure**. Add “Use `wqb` for BRAIN and check `--help` as needed” to your agent's standing instructions. The agent can look up options one step at a time, leaving more context for forum posts and simulation results.
+Like a Skill, the CLI supports **progressive disclosure**. Run a known command directly. If you only know the task, an option or an API path, search the installed commands in English or Chinese.
+
+```shell
+wqb find "portfolio impact" --limit 1
+wqb --help "Super Alpha selection"
+wqb find --settings-region
+wqb find "GET /users/self/themes"
+```
+
+The first lookup suggests `wqb alpha compare ALPHA_ID` and explains that it takes an unsubmitted Alpha. The last finds `wqb user themes`. Offline search shows up to five matches by default, with examples, useful options and a direct help command. For online content, use `wqb search theme --type message`.
+
+**Copy into your agent instructions**
+
+> Use native `wqb` commands for BRAIN. When unsure, run `wqb find <task or path>` and use the matching command's `--help` for any missing details. On releases through 0.7.3, look up commands with `wqb <group> --help`. Use `api call`, custom URLs or direct HTTP only for a confirmed gap in a native command. Record the missing capability. Both `alpha get` and `community get` are native commands.
 
 <details>
 <summary>How would an agent pick one post to read from the local forum database?</summary>
 
-Once the forum has been synced, the agent can find the local database commands and check the options for read-only SQL. If it already knows the command, it can go straight to the query.
+After syncing the forum, look up the read-only SQL command with a single result.
 
 ```shell
-wqb --help
-wqb sqlitecom --help
-wqb sqlitecom sql --help
+wqb find "sqlitecom sql" --limit 1
 ```
 
 First fetch just three post IDs and titles. Pick one and replace `POST_ID` with its `topic_id` to read the post and comments.
@@ -77,7 +88,7 @@ Both npm packages include Python and its dependencies. With Node.js and npm inst
 **Windows x64 · PowerShell**
 
 ```powershell
-npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.3/wqb-cli-0.7.3-win32-x64.tgz
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.4/wqb-cli-0.7.4-win32-x64.tgz
 wqb --version
 wqb config paths
 ```
@@ -85,7 +96,7 @@ wqb config paths
 **Linux x64 · glibc 2.34 or later**
 
 ```bash
-npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.3/wqb-cli-0.7.3-linux-x64.tgz
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.4/wqb-cli-0.7.4-linux-x64.tgz
 export PATH="$HOME/.local/bin:$PATH"
 wqb --version
 wqb config paths
@@ -98,7 +109,7 @@ On Linux, add the `export PATH` line to your shell profile. To choose a Windows 
 Install the wheel in your active Python environment. [All releases](https://github.com/untuitivist/wqb_cli/releases)
 
 ```shell
-python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.3/wqb_cli-0.7.3-py3-none-any.whl
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.4/wqb_cli-0.7.4-py3-none-any.whl
 wqb --version
 ```
 
@@ -106,13 +117,14 @@ wqb --version
 
 ### Updates and rollback
 
-If you use npm version 0.7.0 or 0.7.1, install 0.7.3 with the prebuilt commands above and your original prefix. If you scheduled forum syncs in 0.7.1, run `wqb community auto-sync on` once with your original options so the worker follows future updates.
+If you use npm version 0.7.0 or 0.7.1, install 0.7.4 with the prebuilt commands above and your original prefix. If you scheduled forum syncs in 0.7.1, run `wqb community auto-sync on` once with your original options so the worker follows future updates.
 
-Starting with 0.7.2, both npm and Python installs support `wqb upgrade`. Release Kit keeps the previous version locally after each update.
+Starting with 0.7.2, both npm and Python wheel installs use Release Kit. After a successful update, you can restore the previous version offline. Python wheels from 0.6.3 through 0.7.1 also support the commands below. Their first upgrade installs Release Kit, and the next upgrade starts the rollback history.
 
 ```shell
 wqb upgrade --check
 wqb upgrade
+wqb --version
 ```
 
 Run `wqb upgrade --rollback` to restore the previous local version. npm updates reuse the bundled Python and dependencies. To refresh the runtime, install a new `.tgz` with the original `--prefix`. [Upgrade options](resources/docs/commands/upgrade/README.md)
@@ -129,6 +141,8 @@ Using only the `wqb` CLI (do not read local research notes; check `--help` as ne
 
 | Task | Command |
 | --- | --- |
+| Find a command by task | `wqb find pyramids` |
+| List themes and competitions | `wqb user themes`, `wqb competition list` |
 | Browse datasets, fields and operators | `wqb data` |
 | Run a simulation or look up an existing one | `wqb simu` |
 | Run batches, resume work and export PnL | `wqb sqlitesimu` |
@@ -145,24 +159,27 @@ Using only the `wqb` CLI (do not read local research notes; check `--help` as ne
 Each row lists a command prefix followed by its subcommands. Append `--help` at any level, for example `wqb alpha correlation prod --help`.
 
 ```text
+wqb find                <task, option or API path> [--limit N]
 wqb api                 stats list show params call
 wqb auth                status head login logout brainlabs persona support workday
 wqb account             email-change email-reverify email-verify password-change password-forgot
-                        password-reset token
+                        password-reset token proto-user
 wqb agent               run resume status list
 wqb evidence            wind-status get
 wqb alpha               os-sync field-usage get list distribution lists super-selection unsubmitted walkthrough all
                         check recordsets related pnl sharpe yearly-stats performance-comparison
-                        recordset patch submit correlation
+                        recordset patch submit correlation submit-status tutorial turnover
+                        compare competition-compare team-compare
 wqb alpha correlation   self base prod power-pool
-wqb competition         list get agreement leaderboard guidelines faq spc
+wqb competition         list get agreement leaderboard guidelines faq spc submissions upload
+                        accept reject icon banner
 wqb competition spc     submissions submission-history submission-options create-submission
                         update-submission
 wqb config              paths init list get set set-secret platform competition-levels
 wqb consultant          get summary datasets dos-and-donts faqs osmosis-guide visualization-tool
                         program program-language boards
-wqb consultant boards   leader
-wqb community           auth list topics topic get comments search user-posts user-comments
+wqb consultant boards   list leader spc genius
+wqb community           auth me list topics topic get comment comments search user-posts user-comments
                         create update delete comment-create comment-update comment-delete
                         image-upload auto-sync api
 wqb community auto-sync enable status disable
@@ -170,18 +187,21 @@ wqb community api       stats list show params call
 wqb help-center         categories category sections section articles get search api
 wqb help-center api     stats list show params call
 wqb sqlitecom           sync search get stats status schema import sql query
-wqb data                categories datasets dataset fields fields-summary dataset-search field
+wqb data                visualize categories datasets dataset fields fields-summary dataset-search field
                         operators
-wqb docs                list show
+wqb docs                search list show
 wqb event               list options get
 wqb errors              envelope
 wqb platform            achievements agreements captcha messages tags teams video-courses
-                        achievement-icon competition-level-icon
+                        achievement-icon competition-level-icon message mark-read message-update
+                        agreement privacy-policy referral-agreement agreement-accept agreement-reject
 wqb search              <query>
 wqb shortcut / quick    whoami simulate alpha-report data-fields
 wqb simu                options list get cancel create super-selection
 wqb scope               files list show top search neutralization pickle-summary alpha-rows
 wqb suggest             examples expression fastexpr fields
+wqb tag                 options get create update delete inner self
+wqb team                get options agreement create update replace accept reject terminate
 wqb tutorial            list pages page slug
 wqb user                activity osmosis-summary osmosis-scale-status streak tags
                         submission-activity self consultant-summary messages list achievements
@@ -190,7 +210,9 @@ wqb user                activity osmosis-summary osmosis-scale-status streak tag
                         tutorial-steps tutorial-summary consultant-tutorial-summary
                         consultant-tutorial-patch get user-achievements user-activities
                         user-diversity user-alphas-options user-competitions
-                        user-simulation-settings
+                        user-simulation-settings themes profile consultant researcher user-alphas
+                        osmosis-scale resume simulation-settings-set simulation-settings-options
+                        messages-summary-patch tutorial-update tutorial-start update
 wqb upgrade             [--check] [--version VERSION | --rollback]
 wqb sqlitesimu          init enqueue run resume status cancel export template-validate
                         template-report
@@ -298,7 +320,7 @@ Windows Task Scheduler and Linux systemd user timers retain the schedule across 
 
 In a separate development environment, run `python -m pip install ".[dev]"` from the repository root. To test the checkout, run `python -m unittest discover -s wqb_cli/tests` from its parent directory.
 
-Build the wheel with `python scripts/build_release.py --outdir dist/0.7.3`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.3/wqb_cli-0.7.3-py3-none-any.whl`. The `.tgz` lands beside the wheel.
+Build the wheel with `python scripts/build_release.py --outdir dist/0.7.4`. On the target platform (Windows or Linux x64), use Python 3.13 and npm to run `python scripts/build_npm.py dist/0.7.4/wqb_cli-0.7.4-py3-none-any.whl`. The `.tgz` lands beside the wheel.
 
 [Command reference](resources/docs/commands/README.md) · [Template validation and reports](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [Changelog](CHANGELOG.md)
 

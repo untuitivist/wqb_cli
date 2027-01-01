@@ -12,7 +12,7 @@ The current `Allow` header is `GET, PUT, PATCH, HEAD, OPTIONS`; `DELETE` is not 
 ```text
 wqb competition spc submission-history SUBMISSION_ID --limit 20
 wqb competition spc submission-options SUBMISSION_ID
-wqb competition spc update-submission SUBMISSION_ID --method PATCH --json "{\"weight\":0.5}"
+wqb competition spc update-submission SUBMISSION_ID --method PATCH --input weight.json --dry-run
 ```
 
 `PUT` and `PATCH` mutate platform state and were not executed during inventory validation.
@@ -23,4 +23,4 @@ Read SPC submission weight history or replace/partially update a prompt submissi
 
 - Advertised methods: GET, PATCH, PUT.
 - Live OPTIONS status: SKIPPED_NO_OBSERVED_ID. Mutation methods were not executed.
-- Account-specific option values are omitted; use `wqb api call` with OPTIONS for current metadata.
+- Account-specific option values are omitted; use `wqb competition spc submission-options` for current metadata.

@@ -3,9 +3,11 @@ from __future__ import annotations
 import argparse
 from typing import Any
 
+import requests
+
 from ..core.auth import session_from_cookies
 from ..core.client import WqbClient
-from ..core.io import read_json_file, write_json
+from ..core.io import parse_key_values, read_json_file, write_json
 from ..core.registry import EndpointRegistry
 from ..core.simulation import is_region_agnostic, region_agnostic_child_ids, simulation_id_from_location
 
@@ -37,12 +39,24 @@ def add_simu_parser(subparsers: argparse._SubParsersAction) -> None:
 
     super_selection_parser = simu_subparsers.add_parser("super-selection", help="GET/POST /simulations/super-selection")
     super_selection_parser.add_argument("--method", choices=["GET", "POST"], default="GET")
-    super_selection_parser.add_argument("--input", help="JSON file for POST body")
+    super_selection_parser.add_argument("--input", help="JSON body or a GET request file with a params object")
+    super_selection_parser.add_argument("--selection", help="Super Alpha selection expression")
+    super_selection_parser.add_argument("--region", help="settings.region")
+    super_selection_parser.add_argument("--universe", help="settings.universe")
+    super_selection_parser.add_argument("--delay", help="settings.delay")
+    super_selection_parser.add_argument("--instrument-type", help="settings.instrumentType")
+    super_selection_parser.add_argument("--selection-handling", help="selectionHandling")
+    super_selection_parser.add_argument("--selection-limit", help="selectionLimit")
+    super_selection_parser.add_argument("--limit", help="Page size")
+    super_selection_parser.add_argument("--offset", help="Result offset")
+    super_selection_parser.add_argument("--param", action="append", help="Extra query parameter KEY=VALUE")
+    super_selection_parser.add_argument("--dry-run", action="store_true", help="Preview the request offline")
     super_selection_parser.add_argument("--output", help="Write JSON result to file")
 
 
 def handle_simu(args: argparse.Namespace, registry: EndpointRegistry) -> int:
-    client = WqbClient(registry, session_from_cookies(args.cookies))
+    session = requests.Session() if getattr(args, "dry_run", False) else session_from_cookies(args.cookies)
+    client = WqbClient(registry, session)
     if args.simu_command == "cancel":
         endpoint = registry.get("/simulations/{simulation_id}")
         prepared = client.prepare(endpoint, "DELETE", path_vars={"simulation_id": args.simulation_id})
@@ -77,10 +91,28 @@ def handle_simu(args: argparse.Namespace, registry: EndpointRegistry) -> int:
     if args.simu_command == "super-selection":
         endpoint = registry.get("/simulations/super-selection")
         payload = read_json_file(args.input) if args.input else None
-        prepared = client.prepare(endpoint, args.method, json_body=payload)
-        result = client.call(prepared)
+        params = {}
+        if args.method == "GET" and args.input:
+            if not isinstance(payload, dict) or not isinstance(payload.get("params", payload), dict):
+                raise ValueError("Expected a JSON object with GET parameters")
+            params.update(payload.get("params", payload))
+            payload = None
+        params.update(parse_key_values(args.param))
+        for key, value in (
+            ("selection", args.selection), ("settings.region", args.region),
+            ("settings.universe", args.universe), ("settings.delay", args.delay),
+            ("settings.instrumentType", args.instrument_type), ("selectionHandling", args.selection_handling),
+            ("selectionLimit", args.selection_limit), ("limit", args.limit), ("offset", args.offset),
+        ):
+            if value is not None:
+                params[key] = value
+        prepared = client.prepare(endpoint, args.method, params=params, json_body=payload)
+        if args.dry_run:
+            write_json({"ok": True, "dry_run": True, "request": vars(prepared)}, args.output)
+            return 0
+        result = client.call(prepared, auto_auth=not prepared.mutating)
         write_json(result, args.output)
-        return 0
+        return 0 if result.get("ok") else 1
     raise AssertionError(args.simu_command)
 
 

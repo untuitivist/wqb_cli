@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.7.4 - 2027-01-01
+
+### Find commands offline
+
+- Search by task in English or Chinese, by flag, or by API path. Try `wqb find "portfolio impact" --limit 1`, `wqb --help 选池` or `wqb find "GET /users/self/themes"`. Each match includes a help command and examples. Use `wqb search` to look up content on BRAIN.
+- When a native command covers an `api call` request, the CLI suggests it on stderr. Scripts can keep reading JSON from stdout.
+
+### BRAIN commands and fixes
+
+- Added native commands for all 24 paths added to the registry (127 to 151 paths). Check how an unsubmitted Alpha affects your portfolio, inspect turnover, read themes and messages, and work with Genius rankings, competitions, teams and tags. See the [command index](resources/api_inventory/reports/BUSINESS_CLI_COVERAGE.md).
+- Expanded Super Alpha selection and pagination options. Fixed the v3 request header for base payments and Alpha tutorials. Updated SPC metadata and examples for `modelFamily` and the 100,000-character `sampleOutput` limit.
+
+### Upgrade to 0.7.4
+
+Run `wqb --version` first. Choose the path for your installation.
+
+- **npm and Python wheels from 0.7.2 onward** use Release Kit. Run `wqb upgrade --check`, then `wqb upgrade --version 0.7.4`. Use `wqb upgrade` for the latest stable release. A successful switch saves the previous version for `wqb upgrade --rollback`.
+- **npm 0.7.0 and 0.7.1** need a one-time install of the new platform package with the original npm prefix. Re-register any 0.7.1 forum schedule once with its original options.
+- **Python wheels 0.6.3 through 0.7.1** can run `wqb upgrade --version 0.7.4` directly. Rollback history starts with the next Release Kit update. For older versions, install the 0.7.4 wheel in the original Python environment.
+
+Verify with `wqb --version`. See the [platform-specific commands](https://github.com/untuitivist/wqb_cli/releases/tag/v0.7.4) and [verification report](resources/api_inventory/reports/api_refresh_20270101.md).
+
 ## 0.7.3 - 2026-12-21
 
 - Replaced the previous GPL-3.0-only plus Commons Clause notice with the project-specific source-available reciprocal license.

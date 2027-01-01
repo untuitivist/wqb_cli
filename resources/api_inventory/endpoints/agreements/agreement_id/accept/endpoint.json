@@ -1,0 +1,18 @@
+{
+  "path": "/agreements/{agreement_id}/accept",
+  "url_template": "https://api.worldquantbrain.com/agreements/{agreement_id}/accept",
+  "methods": [
+    "POST"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Accept an agreement",
+  "safe_probe": false,
+  "params": {},
+  "request_body": null,
+  "notes": [
+    "The platform client sends POST without a request body.",
+    "Use a native command from wqb find /agreements/{agreement_id}/accept. Write operations were not executed."
+  ]
+}

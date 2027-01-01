@@ -3,10 +3,10 @@
 Command
 
 ```powershell
-wqb api call OPTIONS /simulations --input "resources/docs/commands/simulations/options/fixtures/options_input.json" --output options_output.json
+wqb simu options --output options_output.json
 ```
 
-Input file
+Reference parameters
 
 ```text
 resources/docs/commands/simulations/options/fixtures/options_input.json

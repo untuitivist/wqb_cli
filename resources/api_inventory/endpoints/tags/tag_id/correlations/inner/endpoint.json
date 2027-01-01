@@ -1,0 +1,17 @@
+{
+  "path": "/tags/{tag_id}/correlations/inner",
+  "url_template": "https://api.worldquantbrain.com/tags/{tag_id}/correlations/inner",
+  "methods": [
+    "GET"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Read inner correlation for a list",
+  "safe_probe": false,
+  "params": {},
+  "request_body": null,
+  "notes": [
+    "Use a native command from wqb find /tags/{tag_id}/correlations/inner. Write operations were not executed."
+  ]
+}

@@ -9,12 +9,14 @@ wqb community list --sort updated_at --limit 10
 wqb community list --topic 18910956638743 --limit 10
 wqb community get 41706827651991
 wqb community comments 41706827651991
+wqb community comment POST_ID COMMENT_ID
+wqb community me
 wqb community search wqb_cli --sort created_at
 wqb community user-posts me
 wqb community api stats
 wqb community api show /api/v2/community/posts.json
 wqb community api params /api/v2/community/posts.json
-wqb community api call GET /api/v2/community/posts.json --param sort_by=updated_at
+wqb find GET /api/v2/community/posts.json
 ```
 
 The packaged registry is resources/community_api/api_inventory.json. Native API access and high-level commands use one CommunityClient; sqlitecom sync reuses it. Forum topics are sections; forum posts are the legacy database's forum_topics rows.

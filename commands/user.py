@@ -6,6 +6,7 @@ from ..core.auth import session_from_cookies
 from ..core.client import WqbClient
 from ..core.io import parse_key_values, read_json_file, write_json
 from ..core.registry import EndpointRegistry
+from .resources import add_resource
 
 
 ADDITIONAL_READ_ENDPOINTS = {
@@ -21,6 +22,25 @@ ADDITIONAL_READ_ENDPOINTS = {
 def add_user_parser(subparsers: argparse._SubParsersAction) -> None:
     user = subparsers.add_parser("user", help="User API commands")
     user_sub = user.add_subparsers(dest="user_command", required=True)
+    add_resource(user_sub, "themes", "GET /users/self/themes", "List themes for the signed-in account")
+    add_resource(user_sub, "profile", "GET /users/{user_id}/profile", "Read a BRAIN profile")
+    add_resource(user_sub, "consultant", "GET /users/{user_id}/consultant", "Read consultant performance")
+    add_resource(user_sub, "researcher", "GET /users/{user_id}/researcher", "Read researcher performance")
+    add_resource(user_sub, "user-alphas", "GET /users/{user_id}/alphas", "Read a user's Alphas",
+                 query=("limit", "offset", "order"))
+    add_resource(user_sub, "osmosis-scale", "POST /users/{user_id}/osmosis/scale-points",
+                 "Start Osmosis point scaling. Check progress with user osmosis-scale-status")
+    add_resource(user_sub, "resume", "GET /users/{user_id}/resume", "Download a resume", download=True)
+    add_resource(user_sub, "simulation-settings-set", "POST /users/{user_id}/settings/simulation",
+                 "Save simulation settings", body=True)
+    add_resource(user_sub, "simulation-settings-options", "OPTIONS /users/{user_id}/settings/simulation",
+                 "Inspect available simulation setting fields")
+    add_resource(user_sub, "messages-summary-patch", "PATCH /users/self/messages/summary",
+                 "Update message read state", body=True)
+    add_resource(user_sub, "tutorial-update", "PATCH /users/self/tutorial/summary", "Change tutorial progress", body=True)
+    start = add_resource(user_sub, "tutorial-start", "POST /users/self/tutorial/summary", "Start the tutorial")
+    start.set_defaults(fixed_body={})
+    add_resource(user_sub, "update", "PATCH /users/self", "Update account settings", body=True)
 
     for name, path in ADDITIONAL_READ_ENDPOINTS.items():
         resource = user_sub.add_parser(name, help=f"GET {path}")
@@ -29,7 +49,7 @@ def add_user_parser(subparsers: argparse._SubParsersAction) -> None:
         else:
             resource.set_defaults(user_id="self")
         if name == "activity":
-            resource.add_argument("activity_name", help="Activity name from user-activities, e.g. base-payment")
+            resource.add_argument("activity_name", help="base-payment (v3), other-payment, referrals, simulations or submissions")
         resource.add_argument("--param", action="append", help="Query parameter KEY=VALUE")
         resource.add_argument("--output", help="Write JSON result to file")
 
@@ -37,6 +57,7 @@ def add_user_parser(subparsers: argparse._SubParsersAction) -> None:
     self_parser.add_argument("--output", help="Write JSON result to file")
 
     consultant_summary_parser = user_sub.add_parser("consultant-summary", help="GET /users/self/consultant/summary")
+    consultant_summary_parser.add_argument("--user-id", help="Read another user's consultant summary")
     consultant_summary_parser.add_argument("--output", help="Write JSON result to file")
 
     messages_parser = user_sub.add_parser("messages", help="GET /users/self/messages")
@@ -66,6 +87,7 @@ def add_user_parser(subparsers: argparse._SubParsersAction) -> None:
     }
     for name, help_text in simple_self.items():
         parser = user_sub.add_parser(name, help=help_text)
+        parser.add_argument("--param", action="append", help="Extra query parameter KEY=VALUE")
         if name in {"pyramid-alphas", "pyramid-multipliers"}:
             parser.add_argument("--start-date", help="Quarter start date, e.g. 2026-04-01")
             parser.add_argument("--end-date", help="Quarter end date, e.g. 2026-07-01")
@@ -88,8 +110,10 @@ def add_user_parser(subparsers: argparse._SubParsersAction) -> None:
         "user-simulation-settings": "/users/{user_id}/settings/simulation",
     }
     for name in user_scoped:
-        parser = user_sub.add_parser(name, help=user_scoped[name])
+        method = "OPTIONS" if name == "user-alphas-options" else "GET"
+        parser = user_sub.add_parser(name, help=f"{method} {user_scoped[name]}")
         parser.add_argument("user_id", help="User id")
+        parser.add_argument("--param", action="append", help="Extra query parameter KEY=VALUE")
         parser.add_argument("--output", help="Write JSON result to file")
 
 
@@ -100,8 +124,11 @@ def handle_user(args: argparse.Namespace, registry: EndpointRegistry) -> int:
         path_vars = {"user_id": args.user_id}
         if args.user_command == "activity":
             path_vars["activity_name"] = args.activity_name
+        headers = {}
+        if path_vars.get("activity_name") == "base-payment":
+            headers["Accept"] = "application/json;version=3.0"
         prepared = client.prepare(
-            endpoint, "GET", path_vars=path_vars, params=parse_key_values(args.param)
+            endpoint, "GET", path_vars=path_vars, params=parse_key_values(args.param), headers=headers,
         )
         result = client.call(prepared)
         write_json(result, args.output)
@@ -114,9 +141,9 @@ def handle_user(args: argparse.Namespace, registry: EndpointRegistry) -> int:
         write_json(result, args.output)
         return 0
     if args.user_command == "consultant-summary":
-        endpoint = registry.get("/users/self/consultant/summary")
+        path = "/users/{user_id}/consultant/summary" if args.user_id else "/users/self/consultant/summary"
         client = WqbClient(registry, session_from_cookies(args.cookies))
-        prepared = client.prepare(endpoint, "GET")
+        prepared = client.prepare(registry.get(path), "GET", path_vars={"user_id": args.user_id or "self"})
         result = client.call(prepared)
         write_json(result, args.output)
         return 0
@@ -156,7 +183,7 @@ def handle_user(args: argparse.Namespace, registry: EndpointRegistry) -> int:
     if args.user_command in simple_paths:
         endpoint = registry.get(simple_paths[args.user_command])
         client = WqbClient(registry, session_from_cookies(args.cookies))
-        params = {}
+        params = parse_key_values(args.param)
         if args.user_command in {"pyramid-alphas", "pyramid-multipliers"}:
             if args.start_date:
                 params["startDate"] = args.start_date
@@ -190,6 +217,7 @@ def handle_user(args: argparse.Namespace, registry: EndpointRegistry) -> int:
     }
     if args.user_command in scoped_paths:
         path, method, params = scoped_paths[args.user_command]
+        params.update(parse_key_values(args.param))
         endpoint = registry.get(path)
         client = WqbClient(registry, session_from_cookies(args.cookies))
         prepared = client.prepare(endpoint, method, path_vars={"user_id": args.user_id}, params=params)

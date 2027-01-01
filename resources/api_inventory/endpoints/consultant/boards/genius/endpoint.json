@@ -1,0 +1,154 @@
+{
+  "path": "/consultant/boards/genius",
+  "url_template": "https://api.worldquantbrain.com/consultant/boards/genius",
+  "methods": [
+    "GET",
+    "HEAD",
+    "OPTIONS"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Quarterly Genius leaderboard.",
+  "safe_probe": true,
+  "params": {
+    "limit": "Page size",
+    "offset": "Result offset",
+    "date": "Quarter start date",
+    "aggregate": "e.g. user",
+    "user": "User ID",
+    "order": "Sort expression"
+  },
+  "request_body": null,
+  "notes": [
+    "Use a native command from wqb find /consultant/boards/genius. Write operations were not executed."
+  ],
+  "options_schema": {
+    "GET": {
+      "date": {
+        "type": "date",
+        "required": false,
+        "readOnly": false
+      },
+      "rank": {
+        "type": "integer",
+        "required": true,
+        "readOnly": false
+      },
+      "user": {
+        "type": "string",
+        "required": true,
+        "readOnly": false
+      },
+      "extras": {
+        "type": "choice",
+        "required": true,
+        "readOnly": false
+      },
+      "geniusLevel": {
+        "type": "choice",
+        "required": true,
+        "readOnly": false
+      },
+      "bestLevel": {
+        "type": "choice",
+        "required": true,
+        "readOnly": false
+      },
+      "alphaCount": {
+        "type": "integer",
+        "required": true,
+        "readOnly": false
+      },
+      "pyramidCount": {
+        "type": "integer",
+        "required": true,
+        "readOnly": false
+      },
+      "combinedAlphaPerformance": {
+        "type": "decimal",
+        "required": true,
+        "readOnly": false,
+        "rounding": 2
+      },
+      "combinedPowerPoolAlphaPerformance": {
+        "type": "decimal",
+        "required": true,
+        "readOnly": false,
+        "rounding": 2
+      },
+      "combinedSelectedAlphaPerformance": {
+        "type": "decimal",
+        "required": true,
+        "readOnly": false,
+        "rounding": 2
+      },
+      "combinedOsmosisPerformance": {
+        "type": "decimal",
+        "required": true,
+        "readOnly": false,
+        "rounding": 2
+      },
+      "operatorCount": {
+        "type": "integer",
+        "required": true,
+        "readOnly": false
+      },
+      "operatorAvg": {
+        "type": "decimal",
+        "required": true,
+        "readOnly": false,
+        "rounding": 2
+      },
+      "fieldCount": {
+        "type": "integer",
+        "required": true,
+        "readOnly": false
+      },
+      "fieldAvg": {
+        "type": "decimal",
+        "required": true,
+        "readOnly": false,
+        "rounding": 2
+      },
+      "communityActivity": {
+        "type": "decimal",
+        "required": true,
+        "readOnly": false,
+        "rounding": 1
+      },
+      "maxSimulationStreak": {
+        "type": "integer",
+        "required": true,
+        "readOnly": false
+      },
+      "country": {
+        "type": "choice",
+        "required": true,
+        "readOnly": false
+      },
+      "aggregate": {
+        "type": "choice",
+        "required": true,
+        "readOnly": false
+      }
+    }
+  },
+  "live_probe": {
+    "path": "/consultant/boards/genius",
+    "method": "OPTIONS",
+    "status_code": 200,
+    "advertised_methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
+    "verification": "OPTIONS_METADATA",
+    "mutating_methods_executed": false
+  },
+  "read_status": {
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
+    "status_code": 200
+  }
+}

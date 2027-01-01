@@ -2,8 +2,7 @@
   "name": "Example prompt",
   "prompt": "Return the required JSON prediction object.",
   "sampleOutput": "{\"prediction\": 0.0}",
-  "model": "gpt",
-  "modelVersion": "replace-with-exact-version",
+  "modelFamily": "replace-with-current-model-family",
   "weight": 0.5,
   "updateFrequency": "weekly"
 }

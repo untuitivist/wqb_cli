@@ -11,11 +11,23 @@
     "observed_platform",
     "platform_frontend"
   ],
-  "description": "Super selection simulation. / Discovered from platform frontend bundle.",
+  "description": "Preview Super Alpha selection using GET query parameters.",
   "safe_probe": false,
-  "params": {},
-  "request_body": "POST creates simulation.",
-  "notes": [],
+  "params": {
+    "limit": "Page size",
+    "offset": "Result offset",
+    "settings.region": "Region",
+    "settings.universe": "Universe",
+    "settings.delay": "Delay",
+    "settings.instrumentType": "Instrument type",
+    "selection": "Selection expression",
+    "selectionHandling": "Selection handling mode",
+    "selectionLimit": "Selection pool size"
+  },
+  "request_body": null,
+  "notes": [
+    "GET returns a paginated pool. The 2027-01-01 OPTIONS response advertised GET, HEAD and OPTIONS. POST is retained for older integrations."
+  ],
   "probe": {
     "probed": false,
     "probe_url": null,

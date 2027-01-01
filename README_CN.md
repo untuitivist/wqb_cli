@@ -10,17 +10,28 @@
 
 `wqb` 是一个非官方的 WorldQuant BRAIN 命令行工具。你可以在终端里找字段、跑回测、查 Alpha。一次跑几百条表达式时，可以把进度存进 SQLite，中断后接着跑。
 
-CLI 也能像 Skill 一样做**渐进式披露**。在 Agent 的常驻提示词里写一句「操作 BRAIN 时用 `wqb`，需要时逐层查 `--help`」。Agent 做到哪一步，就查那一步的参数，省下上下文来读帖子、分析回测结果。
+像 Skill 一样，CLI 可以**渐进式披露**。知道命令就直接用，记不住命令名时，用中文、英文、参数名或接口路径都能一次找到。
+
+```shell
+wqb find 组合收益 --limit 1
+wqb --help 选池
+wqb find --settings-region
+wqb find "GET /users/self/themes"
+```
+
+第一条会给出 `wqb alpha compare ALPHA_ID`，并提示要用未提交的 Alpha。最后一条会找到 `wqb user themes`。搜索在本机完成，默认最多列出 5 个结果，包含用法示例、常用参数和对应的 `--help`。查平台内容用 `wqb search theme --type message`。
+
+**可以直接复制给 Agent**
+
+> 操作 BRAIN 时优先使用 `wqb` 原生业务命令。拿不准时先用 `wqb find <任务或路径>`，缺参数再查命中命令的 `--help`。在 0.7.3 及更早的发行版上，用 `wqb <业务组> --help` 查找命令。已有原生命令能完成任务时，禁止改用 `api call GET`、自行拼接口或手写 HTTP。只有确认命令缺少所需能力时，才用通用调用，并记录缺口。`alpha get` 和 `community get` 都是原生命令。
 
 <details>
 <summary>例子：让 Agent 从本地论坛库里挑一篇帖子读</summary>
 
-假设已经同步过论坛。Agent 先找到本地检索命令，再查只读 SQL 的参数。如果已经知道怎么查，可以直接跳到查询那一步。
+假设已经同步过论坛。先按任务找本地只读查询命令，限制为一条结果。
 
 ```shell
-wqb --help
-wqb sqlitecom --help
-wqb sqlitecom sql --help
+wqb find 只读查询 --limit 1
 ```
 
 先取 3 个帖子 ID 和标题。选中一篇后，把 `POST_ID` 换成对应的 `topic_id`，再读正文和评论。
@@ -76,7 +87,7 @@ wqb config paths
 **Windows x64 · PowerShell**
 
 ```powershell
-npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.3/wqb-cli-0.7.3-win32-x64.tgz
+npm install -g https://github.com/untuitivist/wqb_cli/releases/download/v0.7.4/wqb-cli-0.7.4-win32-x64.tgz
 wqb --version
 wqb config paths
 ```
@@ -84,7 +95,7 @@ wqb config paths
 **Linux x64 · glibc 2.34 及以上**
 
 ```bash
-npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.3/wqb-cli-0.7.3-linux-x64.tgz
+npm install -g --prefix "$HOME/.local" https://github.com/untuitivist/wqb_cli/releases/download/v0.7.4/wqb-cli-0.7.4-linux-x64.tgz
 export PATH="$HOME/.local/bin:$PATH"
 wqb --version
 wqb config paths
@@ -97,7 +108,7 @@ wqb config paths
 在已激活的 Python 环境里安装 wheel。[其他版本](https://github.com/untuitivist/wqb_cli/releases)
 
 ```shell
-python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.3/wqb_cli-0.7.3-py3-none-any.whl
+python -m pip install https://github.com/untuitivist/wqb_cli/releases/download/v0.7.4/wqb_cli-0.7.4-py3-none-any.whl
 wqb --version
 ```
 
@@ -105,13 +116,14 @@ wqb --version
 
 ### 更新和回滚
 
-从 npm 版 0.7.0 或 0.7.1 升级时，先按上面预构建发行包的命令把 0.7.3 装到原来的目录。若在 0.7.1 开过论坛定时同步，用原参数再执行一次 `wqb community auto-sync on`，让任务跟随以后切换的版本。
+从 npm 版 0.7.0 或 0.7.1 升级时，先按上面预构建发行包的命令把 0.7.4 装到原来的目录。若在 0.7.1 开过论坛定时同步，用原参数再执行一次 `wqb community auto-sync on`，让任务跟随以后切换的版本。
 
-从 0.7.2 起，npm 和 Python 安装都能用 `wqb upgrade` 更新。每次更新后，Release Kit 会在本机保留上一个版本。
+从 0.7.2 起，npm 和 Python wheel 版都用 Release Kit 更新，成功后可以离线回滚。Python wheel 版 0.6.3 至 0.7.1 也能直接执行下面的命令。首次升级装入 Release Kit，下一次升级开始保留回滚记录。
 
 ```shell
 wqb upgrade --check
 wqb upgrade
+wqb --version
 ```
 
 需要回退时，运行 `wqb upgrade --rollback`。npm 安装沿用自带的 Python 和依赖。需要更新运行环境时，用原来的 `--prefix` 安装新版 `.tgz`。[更新说明](resources/docs/commands/upgrade/README.md)
@@ -128,6 +140,8 @@ wqb upgrade
 
 | 想做什么 | 命令 |
 | --- | --- |
+| 按任务查命令 | `wqb find 塔位` |
+| 查账户主题和比赛 | `wqb user themes`、`wqb competition list` |
 | 查数据集、字段和算子 | `wqb data` |
 | 回测一条表达式，或查询已有回测 | `wqb simu` |
 | 批量回测、断点续跑、导出 PnL | `wqb sqlitesimu` |
@@ -144,24 +158,27 @@ wqb upgrade
 每行左侧是命令前缀，右侧是可选的子命令。用 `wqb alpha correlation prod --help` 这样的命令查看参数。
 
 ```text
+wqb find                <task, option or API path> [--limit N]
 wqb api                 stats list show params call
 wqb auth                status head login logout brainlabs persona support workday
 wqb account             email-change email-reverify email-verify password-change password-forgot
-                        password-reset token
+                        password-reset token proto-user
 wqb agent               run resume status list
 wqb evidence            wind-status get
 wqb alpha               os-sync field-usage get list distribution lists super-selection unsubmitted walkthrough all
                         check recordsets related pnl sharpe yearly-stats performance-comparison
-                        recordset patch submit correlation
+                        recordset patch submit correlation submit-status tutorial turnover
+                        compare competition-compare team-compare
 wqb alpha correlation   self base prod power-pool
-wqb competition         list get agreement leaderboard guidelines faq spc
+wqb competition         list get agreement leaderboard guidelines faq spc submissions upload
+                        accept reject icon banner
 wqb competition spc     submissions submission-history submission-options create-submission
                         update-submission
 wqb config              paths init list get set set-secret platform competition-levels
 wqb consultant          get summary datasets dos-and-donts faqs osmosis-guide visualization-tool
                         program program-language boards
-wqb consultant boards   leader
-wqb community           auth list topics topic get comments search user-posts user-comments
+wqb consultant boards   list leader spc genius
+wqb community           auth me list topics topic get comment comments search user-posts user-comments
                         create update delete comment-create comment-update comment-delete
                         image-upload auto-sync api
 wqb community auto-sync enable status disable
@@ -169,18 +186,21 @@ wqb community api       stats list show params call
 wqb help-center         categories category sections section articles get search api
 wqb help-center api     stats list show params call
 wqb sqlitecom           sync search get stats status schema import sql query
-wqb data                categories datasets dataset fields fields-summary dataset-search field
+wqb data                visualize categories datasets dataset fields fields-summary dataset-search field
                         operators
-wqb docs                list show
+wqb docs                search list show
 wqb event               list options get
 wqb errors              envelope
 wqb platform            achievements agreements captcha messages tags teams video-courses
-                        achievement-icon competition-level-icon
+                        achievement-icon competition-level-icon message mark-read message-update
+                        agreement privacy-policy referral-agreement agreement-accept agreement-reject
 wqb search              <query>
 wqb shortcut / quick    whoami simulate alpha-report data-fields
 wqb simu                options list get cancel create super-selection
 wqb scope               files list show top search neutralization pickle-summary alpha-rows
 wqb suggest             examples expression fastexpr fields
+wqb tag                 options get create update delete inner self
+wqb team                get options agreement create update replace accept reject terminate
 wqb tutorial            list pages page slug
 wqb user                activity osmosis-summary osmosis-scale-status streak tags
                         submission-activity self consultant-summary messages list achievements
@@ -189,7 +209,9 @@ wqb user                activity osmosis-summary osmosis-scale-status streak tag
                         tutorial-steps tutorial-summary consultant-tutorial-summary
                         consultant-tutorial-patch get user-achievements user-activities
                         user-diversity user-alphas-options user-competitions
-                        user-simulation-settings
+                        user-simulation-settings themes profile consultant researcher user-alphas
+                        osmosis-scale resume simulation-settings-set simulation-settings-options
+                        messages-summary-patch tutorial-update tutorial-start update
 wqb upgrade             [--check] [--version VERSION | --rollback]
 wqb sqlitesimu          init enqueue run resume status cancel export template-validate
                         template-report
@@ -297,7 +319,7 @@ Windows 任务计划程序和 Linux systemd 用户定时器会保留计划。重
 
 在单独的开发环境里，从仓库根目录运行 `python -m pip install ".[dev]"`。测试源码时，在仓库的上一级目录运行 `python -m unittest discover -s wqb_cli/tests`。
 
-用 `python scripts/build_release.py --outdir dist/0.7.3` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.3/wqb_cli-0.7.3-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
+用 `python scripts/build_release.py --outdir dist/0.7.4` 构建 wheel。在目标平台（Windows 或 Linux x64）上用 Python 3.13 和 npm 运行 `python scripts/build_npm.py dist/0.7.4/wqb_cli-0.7.4-py3-none-any.whl`，`.tgz` 会生成在 wheel 旁边。
 
 [命令文档](resources/docs/commands/README.md) · [模板校验与报告](resources/docs/commands/sqlitesimu/README.md#template-validation-and-reports) · [更新记录](CHANGELOG.md)
 

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ..core.io import write_json
 from ..core.paths import RESOURCES_ROOT
+from .discovery import add_search_options
 
 
 DOCS_ROOT = RESOURCES_ROOT / "docs" / "commands"
@@ -13,6 +14,8 @@ DOCS_ROOT = RESOURCES_ROOT / "docs" / "commands"
 def add_docs_parser(subparsers: argparse._SubParsersAction) -> None:
     docs = subparsers.add_parser("docs", help="Discover bundled command documentation")
     docs_sub = docs.add_subparsers(dest="docs_command", required=True)
+    search = docs_sub.add_parser("search", help="Find native commands offline, same as wqb find")
+    add_search_options(search)
 
     list_parser = docs_sub.add_parser("list", help="List documented command nodes")
     list_parser.add_argument("--output", help="Write JSON result to file")

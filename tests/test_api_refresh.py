@@ -34,8 +34,6 @@ class ApiRefreshTests(unittest.TestCase):
         self.assertEqual(len(complete["endpoints"]), 151)
         self.assertEqual(complete["method_case_count"], sum(len(e["methods"]) for e in complete["endpoints"]))
         registry = EndpointRegistry(complete)
-        copies = [json.loads(f.read_text(encoding="utf-8")) for f in directory.glob("endpoints/**/endpoint.json")]
-        self.assertEqual(sorted(copies, key=lambda item: item["path"]), [e.raw for e in registry.list()])
         spc = registry.get("/competitions/spc/submissions").raw
         self.assertIn("modelFamily", spc["request_body"]["POST"]["required"])
         self.assertEqual(spc["options_schema"]["POST"]["sampleOutput"]["maxLength"], 100000)
@@ -61,7 +59,17 @@ class ApiRefreshTests(unittest.TestCase):
                 if registry != platform or endpoint.path in platform.payload["latest_refresh"]["added_paths"]:
                     self.assertFalse(set(endpoint.methods) - {"HEAD", "OPTIONS"} - mapped, endpoint.path)
 
-        report = Path(__file__).resolve().parents[1] / "resources/api_inventory/reports/business_cli_coverage.json"
+    def test_repository_snapshots_and_coverage_match_the_cli(self):
+        root = Path(__file__).resolve().parents[1]
+        if (root / "PKG-INFO").is_file():
+            self.skipTest("The source distribution excludes per-endpoint snapshots and reports")
+        directory = root / "resources/api_inventory"
+        platform = EndpointRegistry.load()
+        copies = [json.loads(f.read_text(encoding="utf-8")) for f in directory.glob("endpoints/**/endpoint.json")]
+        self.assertEqual(sorted(copies, key=lambda item: item["path"]), [e.raw for e in platform.list()])
+        parser = build_parser()
+        routes = {route for command in commands(parser) for route in command.routes()}
+        report = directory / "reports/business_cli_coverage.json"
         rows = json.loads(report.read_text(encoding="utf-8"))["rows"]
         expected = {(m, e.path) for e in platform.list() for m in e.methods if (m, e.path) in routes}
         expected.update(("GET", path) for path in MESSAGE_FEEDS)

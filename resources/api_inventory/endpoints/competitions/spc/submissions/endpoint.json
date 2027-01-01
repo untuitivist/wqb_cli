@@ -14,8 +14,12 @@
   "description": "List or create Systematic Predictions Challenge prompt submissions.",
   "safe_probe": true,
   "params": {
-    "limit": "optional integer; pagination size",
-    "offset": "optional integer; pagination offset"
+    "limit": "Page size",
+    "offset": "Result offset",
+    "modelFamily": "Exact model ID",
+    "status": "Submission status",
+    "weight>": "Lower bound",
+    "weight<": "Upper bound"
   },
   "request_body": {
     "POST": {
@@ -23,25 +27,25 @@
         "name",
         "prompt",
         "sampleOutput",
-        "model",
-        "modelVersion",
+        "modelFamily",
         "weight",
         "updateFrequency"
       ],
       "properties": {
         "name": "string, max 200",
         "prompt": "string, max 10000",
-        "sampleOutput": "string, max 10000",
-        "model": "choice returned by OPTIONS",
-        "modelVersion": "string, max 100",
+        "sampleOutput": "JSON encoded as a string, max 100000",
+        "modelFamily": "string, max 100; exact model ID from submission-options",
         "weight": "decimal from 0 to 1, rounded to 2 places",
-        "updateFrequency": "quarterly, monthly, weekly, or daily"
+        "updateFrequency": "choice from submission-options"
       }
     }
   },
   "notes": [
     "Authentication is required.",
-    "POST creates a remote submission and was documented from OPTIONS and frontend code but not executed during inventory validation."
+    "POST creates a remote submission and was documented from OPTIONS and frontend code but not executed during inventory validation.",
+    "Current POST schema comes from submission-options. Fetch current choices at runtime.",
+    "Historical probe and test_results retain the original model and modelVersion fields. The current request uses modelFamily."
   ],
   "probe": {
     "probed": true,
@@ -144,7 +148,7 @@
       "HEAD",
       "OPTIONS"
     ],
-    "observed_at": "2026-09-21T16:08:26.074426+00:00",
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
     "verification": "OPTIONS_METADATA",
     "mutating_methods_executed": false
   },
@@ -171,14 +175,9 @@
         "type": "string",
         "required": true,
         "readOnly": false,
-        "maxLength": 10000
+        "maxLength": 100000
       },
-      "model": {
-        "type": "choice",
-        "required": true,
-        "readOnly": false
-      },
-      "modelVersion": {
+      "modelFamily": {
         "type": "string",
         "required": true,
         "readOnly": false,
@@ -189,7 +188,8 @@
         "required": true,
         "readOnly": false,
         "minValue": 0.0,
-        "maxValue": 1.0
+        "maxValue": 1.0,
+        "rounding": 2
       },
       "updateFrequency": {
         "type": "choice",

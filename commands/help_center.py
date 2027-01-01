@@ -42,12 +42,13 @@ def add_help_center_parser(subparsers: argparse._SubParsersAction) -> None:
             filters.add_argument("--category", dest="category_id")
             filters.add_argument("--section", dest="section_id")
         _request_options(command)
-    api = commands.add_parser("api", help="Inspect the official Help Center inventory or call one read-only endpoint")
+    api = commands.add_parser("api", help="Inspect Help Center endpoints after checking wqb find <task>")
     api_commands = api.add_subparsers(dest="help_center_api_command", required=True)
     for name in ("stats", "list", "show", "params", "call"):
         command = api_commands.add_parser(name)
         if name in {"show", "params", "call"}:
             if name == "call":
+                command.description = "Use wqb find GET /path first. Prefer the matching help-center command."
                 command.add_argument("method", choices=["GET"])
             command.add_argument("path")
         if name == "list":

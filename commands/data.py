@@ -7,11 +7,15 @@ from ..core.client import WqbClient
 from ..core.io import parse_key_values, read_json_file, write_json
 from ..core.registry import EndpointRegistry
 from .common import add_range_argument, put_bool_if_set, put_if_set, put_range_if_set
+from .resources import add_resource
 
 
 def add_data_parser(subparsers: argparse._SubParsersAction) -> None:
     data = subparsers.add_parser("data", help="Data API commands")
     data_sub = data.add_subparsers(dest="data_command", required=True)
+    visualize = add_resource(data_sub, "visualize", "POST /data-fields/{field_id}/visualize",
+                             "Request a field visualization", query=("instrumentType", "region", "delay", "universe"))
+    visualize.set_defaults(instrumentType="EQUITY", region="USA", delay="1", universe="TOP3000")
 
     categories_parser = data_sub.add_parser("categories", help="GET /data-categories")
     categories_parser.add_argument("--output", help="Write JSON result to file")
@@ -88,6 +92,8 @@ def add_data_parser(subparsers: argparse._SubParsersAction) -> None:
 
     field_parser = data_sub.add_parser("field", help="GET /data-fields/{field_id}")
     field_parser.add_argument("field_id", help="Data field id")
+    for parser in (field_parser, dataset_parser, fields_summary_parser, dataset_search_parser):
+        parser.add_argument("--param", action="append", help="Extra query parameter KEY=VALUE")
     field_parser.add_argument("--output", help="Write JSON result to file")
 
     operators_parser = data_sub.add_parser("operators", help="GET /operators")
@@ -134,7 +140,7 @@ def handle_data(args: argparse.Namespace, registry: EndpointRegistry) -> int:
     if args.data_command == "dataset":
         endpoint = registry.get("/data-sets/{dataset_id}")
         client = WqbClient(registry, session_from_cookies(args.cookies))
-        prepared = client.prepare(endpoint, "GET", path_vars={"dataset_id": args.dataset_id})
+        prepared = client.prepare(endpoint, "GET", path_vars={"dataset_id": args.dataset_id}, params=parse_key_values(args.param))
         result = client.call(prepared)
         write_json(result, args.output)
         return 0
@@ -166,14 +172,14 @@ def handle_data(args: argparse.Namespace, registry: EndpointRegistry) -> int:
     if args.data_command == "field":
         endpoint = registry.get("/data-fields/{field_id}")
         client = WqbClient(registry, session_from_cookies(args.cookies))
-        prepared = client.prepare(endpoint, "GET", path_vars={"field_id": args.field_id})
+        prepared = client.prepare(endpoint, "GET", path_vars={"field_id": args.field_id}, params=parse_key_values(args.param))
         result = client.call(prepared)
         write_json(result, args.output)
         return 0
     if args.data_command == "fields-summary":
         endpoint = registry.get("/data-fields/summary")
         client = WqbClient(registry, session_from_cookies(args.cookies))
-        prepared = client.prepare(endpoint, "GET")
+        prepared = client.prepare(endpoint, "GET", params=parse_key_values(args.param))
         result = client.call(prepared)
         write_json(result, args.output)
         return 0
@@ -181,7 +187,7 @@ def handle_data(args: argparse.Namespace, registry: EndpointRegistry) -> int:
         endpoint = registry.get("/data-sets/search")
         body = read_json_file(args.input) if args.input else None
         client = WqbClient(registry, session_from_cookies(args.cookies))
-        prepared = client.prepare(endpoint, args.method, json_body=body)
+        prepared = client.prepare(endpoint, args.method, params=parse_key_values(args.param), json_body=body)
         result = client.call(prepared)
         write_json(result, args.output)
         return 0

@@ -1,5 +1,7 @@
 # /messages/notifications
 
+Use `wqb user messages --type NOTIFICATION --limit 10` for the current feed.
+
 ## API refresh 2026-09-22
 
 Notification collection and read-state operations.

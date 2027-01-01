@@ -6,10 +6,10 @@ First inspect current model and update-frequency choices:
 wqb competition spc submission-options
 ```
 
-Then explicitly create the remote submission:
+Preview a prompt with a current modelFamily value.
 
 ```text
-wqb competition spc create-submission --input spc-submission.json
+wqb competition spc create-submission --input spc-submission.json --dry-run
 ```
 
 This is a mutating request.

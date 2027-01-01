@@ -1,0 +1,17 @@
+{
+  "path": "/competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance",
+  "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance",
+  "methods": [
+    "GET"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Compare portfolio performance with and without an Alpha in a competition.",
+  "safe_probe": true,
+  "params": {},
+  "request_body": null,
+  "notes": [
+    "Use a native command from wqb find /competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance. Write operations were not executed."
+  ]
+}

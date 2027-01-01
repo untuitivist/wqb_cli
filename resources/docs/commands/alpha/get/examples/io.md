@@ -3,10 +3,10 @@
 Command
 
 ```powershell
-wqb api call GET "/alphas/{alpha_id}" --input "resources/docs/commands/alpha/get/fixtures/alpha_get_input.json" --output alpha_get_api_output.json
+wqb alpha get YPNOpk3W --output alpha_get_api_output.json
 ```
 
-Input file
+Reference parameters
 
 ```text
 resources/docs/commands/alpha/get/fixtures/alpha_get_input.json

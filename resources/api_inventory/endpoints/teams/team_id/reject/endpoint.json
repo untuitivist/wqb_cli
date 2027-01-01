@@ -1,0 +1,18 @@
+{
+  "path": "/teams/{team_id}/reject",
+  "url_template": "https://api.worldquantbrain.com/teams/{team_id}/reject",
+  "methods": [
+    "POST"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Reject team membership",
+  "safe_probe": false,
+  "params": {},
+  "request_body": null,
+  "notes": [
+    "The platform client sends POST without a request body.",
+    "Use a native command from wqb find /teams/{team_id}/reject. Write operations were not executed."
+  ]
+}

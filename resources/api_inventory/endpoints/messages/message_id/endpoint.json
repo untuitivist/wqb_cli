@@ -1,0 +1,86 @@
+{
+  "path": "/messages/{message_id}",
+  "url_template": "https://api.worldquantbrain.com/messages/{message_id}",
+  "methods": [
+    "GET",
+    "HEAD",
+    "OPTIONS",
+    "PATCH",
+    "PUT"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Read one message or change its read state.",
+  "safe_probe": true,
+  "params": {},
+  "request_body": {
+    "PATCH": {
+      "read": "boolean"
+    },
+    "PUT": {
+      "read": "boolean"
+    }
+  },
+  "notes": [
+    "Use a native command from wqb find /messages/{message_id}. Write operations were not executed."
+  ],
+  "options_schema": {
+    "PUT": {
+      "id": {
+        "type": "string",
+        "required": false,
+        "readOnly": true
+      },
+      "type": {
+        "type": "choice",
+        "required": false,
+        "readOnly": true
+      },
+      "title": {
+        "type": "string",
+        "required": false,
+        "readOnly": true
+      },
+      "description": {
+        "type": "string",
+        "required": false,
+        "readOnly": true
+      },
+      "dateCreated": {
+        "type": "datetime",
+        "required": false,
+        "readOnly": true
+      },
+      "tags": {
+        "type": "list",
+        "required": false,
+        "readOnly": true
+      },
+      "read": {
+        "type": "boolean",
+        "required": true,
+        "readOnly": false
+      }
+    }
+  },
+  "live_probe": {
+    "path": "/messages/{message_id}",
+    "method": "GET",
+    "status_code": 200,
+    "advertised_methods": [
+      "GET",
+      "PUT",
+      "PATCH",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
+    "verification": "READ",
+    "mutating_methods_executed": false
+  },
+  "read_status": {
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
+    "status_code": 200
+  }
+}

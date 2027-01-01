@@ -3,10 +3,10 @@
 Command
 
 ```powershell
-wqb api call POST /authentication --env-auth --input "resources/docs/commands/auth/login/fixtures/login_input.json" --output login_output.json
+wqb auth login --expiry 3600 --output login_output.json
 ```
 
-Input file
+Reference parameters
 
 ```text
 resources/docs/commands/auth/login/fixtures/login_input.json
@@ -37,4 +37,3 @@ Observed result:
   }
 }
 ```
-

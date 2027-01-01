@@ -1,5 +1,7 @@
 # /messages/announcements
 
+Use `wqb user messages --type ANNOUNCEMENT --limit 10` for the current feed.
+
 ## API refresh 2026-09-22
 
 Announcement collection and read-state operations.

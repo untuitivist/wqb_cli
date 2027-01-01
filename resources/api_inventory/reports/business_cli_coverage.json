@@ -1,7 +1,8 @@
 {
-  "endpoint_count": 109,
-  "method_case_count": 134,
-  "missing_count": 0,
+  "endpoint_count": 151,
+  "method_case_count": 201,
+  "direct_mappings": 199,
+  "replacement_feeds": 2,
   "rows": [
     {
       "path": "/achievements",
@@ -11,7 +12,7 @@
     {
       "path": "/achievements/{achievement_id}/icon",
       "method": "GET",
-      "command": "wqb platform achievement-icon ALPHA_PERF_EXCELLENT"
+      "command": "wqb platform achievement-icon"
     },
     {
       "path": "/agreements",
@@ -19,9 +20,34 @@
       "command": "wqb platform agreements"
     },
     {
+      "path": "/agreements/privacy-policy",
+      "method": "GET",
+      "command": "wqb platform privacy-policy"
+    },
+    {
+      "path": "/agreements/referral-agreement",
+      "method": "GET",
+      "command": "wqb platform referral-agreement"
+    },
+    {
+      "path": "/agreements/{agreement_id}/accept",
+      "method": "POST",
+      "command": "wqb platform agreement-accept"
+    },
+    {
+      "path": "/agreements/{agreement_id}/agreement",
+      "method": "GET",
+      "command": "wqb platform agreement"
+    },
+    {
+      "path": "/agreements/{agreement_id}/reject",
+      "method": "POST",
+      "command": "wqb platform agreement-reject"
+    },
+    {
       "path": "/alphas",
       "method": "GET",
-      "command": "wqb alpha all --limit 1"
+      "command": "wqb alpha all"
     },
     {
       "path": "/alphas/distribution",
@@ -51,82 +77,92 @@
     {
       "path": "/alphas/{alpha_id}",
       "method": "GET",
-      "command": "wqb alpha get vR5p8vqb"
+      "command": "wqb alpha get"
     },
     {
       "path": "/alphas/{alpha_id}",
       "method": "PATCH",
-      "command": "wqb alpha patch vR5p8vqb --input api_inventory/examples/alpha_patch_color.json"
+      "command": "wqb alpha patch"
     },
     {
       "path": "/alphas/{alpha_id}/alphas",
       "method": "GET",
-      "command": "wqb alpha related vR5p8vqb"
+      "command": "wqb alpha related"
     },
     {
       "path": "/alphas/{alpha_id}/check",
       "method": "GET",
-      "command": "wqb alpha check vR5p8vqb"
+      "command": "wqb alpha check"
     },
     {
       "path": "/alphas/{alpha_id}/correlations",
       "method": "GET",
-      "command": "wqb alpha correlation base vR5p8vqb"
+      "command": "wqb alpha correlation base"
     },
     {
       "path": "/alphas/{alpha_id}/correlations/power-pool",
       "method": "GET",
-      "command": "wqb alpha correlation power-pool vR5p8vqb"
+      "command": "wqb alpha correlation power-pool"
     },
     {
       "path": "/alphas/{alpha_id}/correlations/prod",
       "method": "GET",
-      "command": "wqb alpha correlation prod vR5p8vqb"
+      "command": "wqb alpha correlation prod"
     },
     {
       "path": "/alphas/{alpha_id}/correlations/self",
       "method": "GET",
-      "command": "wqb alpha correlation self vR5p8vqb"
+      "command": "wqb alpha correlation self"
     },
     {
       "path": "/alphas/{alpha_id}/performance-comparison",
       "method": "GET",
-      "command": "wqb alpha performance-comparison vR5p8vqb"
+      "command": "wqb alpha performance-comparison"
     },
     {
       "path": "/alphas/{alpha_id}/recordsets",
       "method": "GET",
-      "command": "wqb alpha recordsets vR5p8vqb"
+      "command": "wqb alpha recordsets"
     },
     {
       "path": "/alphas/{alpha_id}/recordsets/pnl",
       "method": "GET",
-      "command": "wqb alpha pnl vR5p8vqb"
+      "command": "wqb alpha pnl"
     },
     {
       "path": "/alphas/{alpha_id}/recordsets/sharpe",
       "method": "GET",
-      "command": "wqb alpha sharpe vR5p8vqb"
+      "command": "wqb alpha sharpe"
+    },
+    {
+      "path": "/alphas/{alpha_id}/recordsets/turnover",
+      "method": "GET",
+      "command": "wqb alpha turnover"
     },
     {
       "path": "/alphas/{alpha_id}/recordsets/yearly-stats",
       "method": "GET",
-      "command": "wqb alpha yearly-stats vR5p8vqb"
+      "command": "wqb alpha yearly-stats"
     },
     {
       "path": "/alphas/{alpha_id}/recordsets/{record_set_name}",
       "method": "GET",
-      "command": "wqb alpha recordset vR5p8vqb pnl"
+      "command": "wqb alpha recordset"
+    },
+    {
+      "path": "/alphas/{alpha_id}/submit",
+      "method": "GET",
+      "command": "wqb alpha submit-status"
     },
     {
       "path": "/alphas/{alpha_id}/submit",
       "method": "POST",
-      "command": "wqb alpha submit vR5p8vqb"
+      "command": "wqb alpha submit"
     },
     {
-      "path": "/authentication",
-      "method": "DELETE",
-      "command": "wqb auth logout"
+      "path": "/alphas/{alpha_id}/tutorial",
+      "method": "GET",
+      "command": "wqb alpha tutorial"
     },
     {
       "path": "/authentication",
@@ -135,13 +171,18 @@
     },
     {
       "path": "/authentication",
-      "method": "HEAD",
-      "command": "wqb auth head"
+      "method": "POST",
+      "command": "wqb auth login"
     },
     {
       "path": "/authentication",
-      "method": "POST",
-      "command": "wqb auth login --input api_inventory/examples/auth_login.json"
+      "method": "DELETE",
+      "command": "wqb auth logout"
+    },
+    {
+      "path": "/authentication",
+      "method": "HEAD",
+      "command": "wqb auth head"
     },
     {
       "path": "/authentication/brainlabs",
@@ -176,62 +217,102 @@
     {
       "path": "/competition-levels/{competition_level_id}/icon",
       "method": "GET",
-      "command": "wqb platform competition-level-icon none"
+      "command": "wqb platform competition-level-icon"
     },
     {
       "path": "/competitions",
       "method": "GET",
-      "command": "wqb competition list --limit 1"
+      "command": "wqb competition list"
     },
     {
       "path": "/competitions/spc/submissions",
       "method": "GET",
-      "command": "wqb competition spc submissions --limit 1"
+      "command": "wqb competition spc submissions"
     },
     {
       "path": "/competitions/spc/submissions",
       "method": "POST",
-      "command": "wqb competition spc create-submission --input spc-submission.json"
+      "command": "wqb competition spc create-submission"
+    },
+    {
+      "path": "/competitions/spc/submissions",
+      "method": "OPTIONS",
+      "command": "wqb competition spc submission-options"
     },
     {
       "path": "/competitions/spc/submissions/{submission_id}",
       "method": "GET",
-      "command": "wqb competition spc submission-history SUBMISSION_ID --limit 1"
-    },
-    {
-      "path": "/competitions/spc/submissions/{submission_id}",
-      "method": "PATCH",
-      "command": "wqb competition spc update-submission SUBMISSION_ID --method PATCH --input weight.json"
+      "command": "wqb competition spc submission-history"
     },
     {
       "path": "/competitions/spc/submissions/{submission_id}",
       "method": "PUT",
-      "command": "wqb competition spc update-submission SUBMISSION_ID --method PUT --input spc-submission.json"
+      "command": "wqb competition spc update-submission --method PUT"
+    },
+    {
+      "path": "/competitions/spc/submissions/{submission_id}",
+      "method": "PATCH",
+      "command": "wqb competition spc update-submission"
     },
     {
       "path": "/competitions/{competition_id}",
       "method": "GET",
-      "command": "wqb competition get challenge"
+      "command": "wqb competition get"
+    },
+    {
+      "path": "/competitions/{competition_id}/accept",
+      "method": "POST",
+      "command": "wqb competition accept"
     },
     {
       "path": "/competitions/{competition_id}/agreement",
       "method": "GET",
-      "command": "wqb competition agreement challenge --method GET"
+      "command": "wqb competition agreement"
     },
     {
       "path": "/competitions/{competition_id}/agreement",
       "method": "POST",
-      "command": "wqb competition agreement challenge --method POST"
+      "command": "wqb competition agreement --method POST"
+    },
+    {
+      "path": "/competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance",
+      "method": "GET",
+      "command": "wqb alpha competition-compare"
+    },
+    {
+      "path": "/competitions/{competition_id}/banner",
+      "method": "GET",
+      "command": "wqb competition banner"
     },
     {
       "path": "/competitions/{competition_id}/boards/{board_type}",
       "method": "GET",
-      "command": "wqb competition leaderboard PAC2026 --board-type leader --limit 1"
+      "command": "wqb competition leaderboard"
+    },
+    {
+      "path": "/competitions/{competition_id}/icon",
+      "method": "GET",
+      "command": "wqb competition icon"
+    },
+    {
+      "path": "/competitions/{competition_id}/reject",
+      "method": "POST",
+      "command": "wqb competition reject"
+    },
+    {
+      "path": "/competitions/{competition_id}/submissions",
+      "method": "GET",
+      "command": "wqb competition submissions"
+    },
+    {
+      "path": "/competitions/{competition_id}/submissions",
+      "method": "POST",
+      "command": "wqb competition upload"
     },
     {
       "path": "/configuration",
       "method": "GET",
-      "command": "wqb config get"
+      "command": "wqb config platform"
     },
     {
       "path": "/consultant",
@@ -271,12 +352,22 @@
     {
       "path": "/consultant-program/{language}",
       "method": "GET",
-      "command": "wqb consultant program-language en"
+      "command": "wqb consultant program-language"
     },
     {
       "path": "/consultant/boards",
       "method": "GET",
-      "command": "wqb consultant boards leader"
+      "command": "wqb consultant boards list"
+    },
+    {
+      "path": "/consultant/boards/genius",
+      "method": "GET",
+      "command": "wqb consultant boards genius"
+    },
+    {
+      "path": "/consultant/boards/genius",
+      "method": "OPTIONS",
+      "command": "wqb consultant boards genius --method OPTIONS"
     },
     {
       "path": "/consultant/boards/leader",
@@ -284,14 +375,29 @@
       "command": "wqb consultant boards leader"
     },
     {
+      "path": "/consultant/boards/leader",
+      "method": "OPTIONS",
+      "command": "wqb consultant boards leader --method OPTIONS"
+    },
+    {
       "path": "/consultant/boards/spc",
       "method": "GET",
-      "command": "wqb competition leaderboard spc --scope consultant --board BOARD_FROM_OPTIONS --limit 1"
+      "command": "wqb consultant boards spc"
+    },
+    {
+      "path": "/consultant/boards/spc",
+      "method": "OPTIONS",
+      "command": "wqb consultant boards spc --method OPTIONS"
     },
     {
       "path": "/consultant/boards/{board_type}",
       "method": "GET",
-      "command": "wqb competition leaderboard spc --scope consultant --limit 1"
+      "command": "wqb competition leaderboard --scope consultant"
+    },
+    {
+      "path": "/consultant/boards/{board_type}",
+      "method": "OPTIONS",
+      "command": "wqb competition leaderboard --scope consultant --method OPTIONS"
     },
     {
       "path": "/consultant/summary",
@@ -306,7 +412,7 @@
     {
       "path": "/data-fields",
       "method": "GET",
-      "command": "wqb data fields --dataset analyst10 --limit 1"
+      "command": "wqb data fields"
     },
     {
       "path": "/data-fields/summary",
@@ -316,17 +422,22 @@
     {
       "path": "/data-fields/{field_id}",
       "method": "GET",
-      "command": "wqb data field actual_update_flag_ebi"
+      "command": "wqb data field"
+    },
+    {
+      "path": "/data-fields/{field_id}/visualize",
+      "method": "POST",
+      "command": "wqb data visualize"
     },
     {
       "path": "/data-sets",
       "method": "GET",
-      "command": "wqb data datasets --limit 1"
+      "command": "wqb data datasets"
     },
     {
       "path": "/data-sets/search",
       "method": "GET",
-      "command": "wqb data dataset-search --method GET"
+      "command": "wqb data dataset-search"
     },
     {
       "path": "/data-sets/search",
@@ -336,17 +447,17 @@
     {
       "path": "/data-sets/{dataset_id}",
       "method": "GET",
-      "command": "wqb data dataset analyst10"
+      "command": "wqb data dataset"
     },
     {
       "path": "/errors/api/2/envelope",
       "method": "POST",
-      "command": "wqb errors envelope --input api_inventory/examples/error_envelope.json"
+      "command": "wqb errors envelope"
     },
     {
       "path": "/events",
       "method": "GET",
-      "command": "wqb event list --limit 1"
+      "command": "wqb event list"
     },
     {
       "path": "/events",
@@ -356,7 +467,7 @@
     {
       "path": "/events/{event_id}",
       "method": "GET",
-      "command": "wqb event get zO8y3jm"
+      "command": "wqb event get"
     },
     {
       "path": "/messages",
@@ -364,49 +475,86 @@
       "command": "wqb platform messages"
     },
     {
+      "path": "/messages/announcements",
+      "method": "GET",
+      "command": "wqb user messages --type ANNOUNCEMENT",
+      "replacement_path": "/users/self/messages"
+    },
+    {
+      "path": "/messages/notifications",
+      "method": "GET",
+      "command": "wqb user messages --type NOTIFICATION",
+      "replacement_path": "/users/self/messages"
+    },
+    {
+      "path": "/messages/{message_id}",
+      "method": "GET",
+      "command": "wqb platform message"
+    },
+    {
+      "path": "/messages/{message_id}",
+      "method": "PUT",
+      "command": "wqb platform message-update"
+    },
+    {
+      "path": "/messages/{message_id}",
+      "method": "PATCH",
+      "command": "wqb platform mark-read"
+    },
+    {
       "path": "/operators",
       "method": "GET",
       "command": "wqb data operators"
     },
     {
+      "path": "/proto-user",
+      "method": "POST",
+      "command": "wqb account proto-user"
+    },
+    {
       "path": "/search",
       "method": "GET",
-      "command": "wqb search analyst"
+      "command": "wqb search"
     },
     {
       "path": "/simulations",
       "method": "GET",
-      "command": "wqb sim list"
+      "command": "wqb simu list"
+    },
+    {
+      "path": "/simulations",
+      "method": "POST",
+      "command": "wqb simu create"
     },
     {
       "path": "/simulations",
       "method": "OPTIONS",
-      "command": "wqb sim options"
-    },
-    {
-      "path": "/simulations",
-      "method": "POST",
-      "command": "wqb sim create --input api_inventory/examples/simulation_regular_close.json"
+      "command": "wqb simu options"
     },
     {
       "path": "/simulations/super-selection",
       "method": "GET",
-      "command": "wqb sim super-selection --method GET"
+      "command": "wqb simu super-selection"
     },
     {
       "path": "/simulations/super-selection",
       "method": "POST",
-      "command": "wqb sim super-selection --method POST"
+      "command": "wqb simu super-selection --method POST"
     },
     {
       "path": "/simulations/{simulation_id}",
       "method": "GET",
-      "command": "wqb sim get 2UnwIe7g5jEcCgDvI4GpqO"
+      "command": "wqb simu get"
+    },
+    {
+      "path": "/simulations/{simulation_id}",
+      "method": "DELETE",
+      "command": "wqb simu cancel"
     },
     {
       "path": "/suggest/examples",
       "method": "GET",
-      "command": "wqb suggest examples --method GET"
+      "command": "wqb suggest examples"
     },
     {
       "path": "/suggest/examples",
@@ -416,7 +564,7 @@
     {
       "path": "/suggest/expression",
       "method": "GET",
-      "command": "wqb suggest expression --method GET"
+      "command": "wqb suggest expression"
     },
     {
       "path": "/suggest/expression",
@@ -426,7 +574,7 @@
     {
       "path": "/suggest/fastexpr",
       "method": "GET",
-      "command": "wqb suggest fastexpr --method GET"
+      "command": "wqb suggest fastexpr"
     },
     {
       "path": "/suggest/fastexpr",
@@ -436,7 +584,7 @@
     {
       "path": "/suggest/fields",
       "method": "GET",
-      "command": "wqb suggest fields --method GET"
+      "command": "wqb suggest fields"
     },
     {
       "path": "/suggest/fields",
@@ -449,9 +597,94 @@
       "command": "wqb platform tags"
     },
     {
+      "path": "/tags",
+      "method": "POST",
+      "command": "wqb tag create"
+    },
+    {
+      "path": "/tags",
+      "method": "OPTIONS",
+      "command": "wqb tag options"
+    },
+    {
+      "path": "/tags/{tag_id}",
+      "method": "GET",
+      "command": "wqb tag get"
+    },
+    {
+      "path": "/tags/{tag_id}",
+      "method": "PATCH",
+      "command": "wqb tag update"
+    },
+    {
+      "path": "/tags/{tag_id}",
+      "method": "DELETE",
+      "command": "wqb tag delete"
+    },
+    {
+      "path": "/tags/{tag_id}/correlations/inner",
+      "method": "GET",
+      "command": "wqb tag inner"
+    },
+    {
+      "path": "/tags/{tag_id}/correlations/self",
+      "method": "GET",
+      "command": "wqb tag self"
+    },
+    {
       "path": "/teams",
       "method": "GET",
       "command": "wqb platform teams"
+    },
+    {
+      "path": "/teams",
+      "method": "POST",
+      "command": "wqb team create"
+    },
+    {
+      "path": "/teams/{team_id}",
+      "method": "GET",
+      "command": "wqb team get"
+    },
+    {
+      "path": "/teams/{team_id}",
+      "method": "PUT",
+      "command": "wqb team replace"
+    },
+    {
+      "path": "/teams/{team_id}",
+      "method": "PATCH",
+      "command": "wqb team update"
+    },
+    {
+      "path": "/teams/{team_id}",
+      "method": "OPTIONS",
+      "command": "wqb team options"
+    },
+    {
+      "path": "/teams/{team_id}/accept",
+      "method": "POST",
+      "command": "wqb team accept"
+    },
+    {
+      "path": "/teams/{team_id}/agreement",
+      "method": "GET",
+      "command": "wqb team agreement"
+    },
+    {
+      "path": "/teams/{team_id}/alphas/{alpha_id}/before-and-after-performance",
+      "method": "GET",
+      "command": "wqb alpha team-compare"
+    },
+    {
+      "path": "/teams/{team_id}/reject",
+      "method": "POST",
+      "command": "wqb team reject"
+    },
+    {
+      "path": "/teams/{team_id}/terminate",
+      "method": "POST",
+      "command": "wqb team terminate"
     },
     {
       "path": "/tutorial-pages",
@@ -461,22 +694,22 @@
     {
       "path": "/tutorial-pages/{page_id}",
       "method": "GET",
-      "command": "wqb tutorial page exclusive-events-and-support-for-consultants"
+      "command": "wqb tutorial page"
     },
     {
       "path": "/tutorial/{tutorial_slug}",
       "method": "GET",
-      "command": "wqb tutorial slug exclusive-events-and-support-for-consultants"
+      "command": "wqb tutorial slug"
     },
     {
       "path": "/tutorials",
       "method": "GET",
-      "command": "wqb tutorial list --limit 1"
+      "command": "wqb tutorial list"
     },
     {
       "path": "/user/email/change",
       "method": "GET",
-      "command": "wqb account email-change --method GET"
+      "command": "wqb account email-change"
     },
     {
       "path": "/user/email/change",
@@ -486,7 +719,7 @@
     {
       "path": "/user/email/reverify",
       "method": "GET",
-      "command": "wqb account email-reverify --method GET"
+      "command": "wqb account email-reverify"
     },
     {
       "path": "/user/email/reverify",
@@ -496,7 +729,7 @@
     {
       "path": "/user/email/verify",
       "method": "GET",
-      "command": "wqb account email-verify --method GET"
+      "command": "wqb account email-verify"
     },
     {
       "path": "/user/email/verify",
@@ -506,7 +739,7 @@
     {
       "path": "/user/password/change",
       "method": "GET",
-      "command": "wqb account password-change --method GET"
+      "command": "wqb account password-change"
     },
     {
       "path": "/user/password/change",
@@ -516,7 +749,7 @@
     {
       "path": "/user/password/forgot",
       "method": "GET",
-      "command": "wqb account password-forgot --method GET"
+      "command": "wqb account password-forgot"
     },
     {
       "path": "/user/password/forgot",
@@ -526,7 +759,7 @@
     {
       "path": "/user/password/reset",
       "method": "GET",
-      "command": "wqb account password-reset --method GET"
+      "command": "wqb account password-reset"
     },
     {
       "path": "/user/password/reset",
@@ -536,7 +769,7 @@
     {
       "path": "/user/token",
       "method": "GET",
-      "command": "wqb account token --method GET"
+      "command": "wqb account token"
     },
     {
       "path": "/user/token",
@@ -546,12 +779,17 @@
     {
       "path": "/users",
       "method": "GET",
-      "command": "wqb user list --limit 1"
+      "command": "wqb user list"
     },
     {
       "path": "/users/self",
       "method": "GET",
       "command": "wqb user self"
+    },
+    {
+      "path": "/users/self",
+      "method": "PATCH",
+      "command": "wqb user update"
     },
     {
       "path": "/users/self/achievements",
@@ -574,6 +812,11 @@
       "command": "wqb user simulation-activity"
     },
     {
+      "path": "/users/self/activities/submissions",
+      "method": "GET",
+      "command": "wqb user submission-activity"
+    },
+    {
       "path": "/users/self/agreements",
       "method": "GET",
       "command": "wqb user agreements"
@@ -581,12 +824,17 @@
     {
       "path": "/users/self/alphas",
       "method": "GET",
-      "command": "wqb alpha list --limit 1"
+      "command": "wqb alpha list"
     },
     {
       "path": "/users/self/alphas/summary",
       "method": "GET",
       "command": "wqb user alphas-summary"
+    },
+    {
+      "path": "/users/self/alphas/{alpha_id}/before-and-after-performance",
+      "method": "GET",
+      "command": "wqb alpha compare"
     },
     {
       "path": "/users/self/consultant/summary",
@@ -601,12 +849,12 @@
     {
       "path": "/users/self/consultant/tutorial/summary",
       "method": "PATCH",
-      "command": "wqb user consultant-tutorial-patch --input api_inventory/examples/user_consultant_tutorial_patch.json"
+      "command": "wqb user consultant-tutorial-patch"
     },
     {
       "path": "/users/self/messages",
       "method": "GET",
-      "command": "wqb user messages --limit 1"
+      "command": "wqb user messages"
     },
     {
       "path": "/users/self/messages/summary",
@@ -614,14 +862,34 @@
       "command": "wqb user messages-summary"
     },
     {
+      "path": "/users/self/messages/summary",
+      "method": "PATCH",
+      "command": "wqb user messages-summary-patch"
+    },
+    {
       "path": "/users/self/pyramid/alphas",
       "method": "GET",
       "command": "wqb user pyramid-alpha-summary"
     },
     {
+      "path": "/users/self/streak",
+      "method": "GET",
+      "command": "wqb user streak"
+    },
+    {
+      "path": "/users/self/tags",
+      "method": "GET",
+      "command": "wqb user tags"
+    },
+    {
       "path": "/users/self/teams",
       "method": "GET",
       "command": "wqb user teams"
+    },
+    {
+      "path": "/users/self/themes",
+      "method": "GET",
+      "command": "wqb user themes"
     },
     {
       "path": "/users/self/tutorial/steps",
@@ -634,39 +902,109 @@
       "command": "wqb user tutorial-summary"
     },
     {
+      "path": "/users/self/tutorial/summary",
+      "method": "POST",
+      "command": "wqb user tutorial-start"
+    },
+    {
+      "path": "/users/self/tutorial/summary",
+      "method": "PATCH",
+      "command": "wqb user tutorial-update"
+    },
+    {
       "path": "/users/{user_id}",
       "method": "GET",
-      "command": "wqb user get JL40454"
+      "command": "wqb user get"
     },
     {
       "path": "/users/{user_id}/achievements",
       "method": "GET",
-      "command": "wqb user user-achievements JL40454"
+      "command": "wqb user user-achievements"
     },
     {
       "path": "/users/{user_id}/activities",
       "method": "GET",
-      "command": "wqb user user-activities JL40454"
+      "command": "wqb user user-activities"
     },
     {
       "path": "/users/{user_id}/activities/diversity",
       "method": "GET",
-      "command": "wqb user user-diversity JL40454"
+      "command": "wqb user user-diversity"
+    },
+    {
+      "path": "/users/{user_id}/activities/{activity_name}",
+      "method": "GET",
+      "command": "wqb user activity"
+    },
+    {
+      "path": "/users/{user_id}/alphas",
+      "method": "GET",
+      "command": "wqb user user-alphas"
     },
     {
       "path": "/users/{user_id}/alphas",
       "method": "OPTIONS",
-      "command": "wqb user user-alphas-options JL40454"
+      "command": "wqb user user-alphas-options"
     },
     {
       "path": "/users/{user_id}/competitions",
       "method": "GET",
-      "command": "wqb user user-competitions JL40454"
+      "command": "wqb user user-competitions"
+    },
+    {
+      "path": "/users/{user_id}/consultant",
+      "method": "GET",
+      "command": "wqb user consultant"
+    },
+    {
+      "path": "/users/{user_id}/consultant/summary",
+      "method": "GET",
+      "command": "wqb user consultant-summary"
+    },
+    {
+      "path": "/users/{user_id}/osmosis/scale-points",
+      "method": "POST",
+      "command": "wqb user osmosis-scale"
+    },
+    {
+      "path": "/users/{user_id}/osmosis/scale-points/ALL",
+      "method": "GET",
+      "command": "wqb user osmosis-scale-status"
+    },
+    {
+      "path": "/users/{user_id}/osmosis/summary",
+      "method": "GET",
+      "command": "wqb user osmosis-summary"
+    },
+    {
+      "path": "/users/{user_id}/profile",
+      "method": "GET",
+      "command": "wqb user profile"
+    },
+    {
+      "path": "/users/{user_id}/researcher",
+      "method": "GET",
+      "command": "wqb user researcher"
+    },
+    {
+      "path": "/users/{user_id}/resume",
+      "method": "GET",
+      "command": "wqb user resume"
     },
     {
       "path": "/users/{user_id}/settings/simulation",
       "method": "GET",
-      "command": "wqb user user-simulation-settings JL40454"
+      "command": "wqb user user-simulation-settings"
+    },
+    {
+      "path": "/users/{user_id}/settings/simulation",
+      "method": "POST",
+      "command": "wqb user simulation-settings-set"
+    },
+    {
+      "path": "/users/{user_id}/settings/simulation",
+      "method": "OPTIONS",
+      "command": "wqb user simulation-settings-options"
     },
     {
       "path": "/video-courses",

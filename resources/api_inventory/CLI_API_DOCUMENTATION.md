@@ -1,10 +1,17 @@
 # WQB CLI API 使用文档
 
-- Generated at: `2026-05-18T17:45:12.523838+00:00`
-- Endpoint count: `109`
-- 所有 endpoint 都支持 `api show` 和 `api call`。
-- `GET/HEAD/OPTIONS/POST/PATCH/PUT/DELETE` 都会直接发送请求。
-- 参数既可命令行传入，也可用 `--input request.json` 传入。
+优先使用原生业务命令。知道任务或接口地址就能离线反查，完整对照见[原生命令表](reports/BUSINESS_CLI_COVERAGE.md)。
+
+```text
+wqb find 组合收益 --limit 1
+wqb find "GET /users/self/activities/base-payment"
+wqb --help 选池
+wqb find --settings-region
+```
+
+用 `wqb user activity base-payment` 读取基础付款时，CLI 会自动带上 v3 请求头。查主题用 `wqb user themes`，查公告用 `wqb search theme --type message`。
+
+已有业务命令能完成时直接使用。只有确认参数、分页或操作存在缺口时才使用通用调用，并记录缺口。`api call` 命中原生命令会向 stderr 提示，原请求仍按传入参数执行。需要预览时加 `--dry-run`。
 
 ## 全局命令
 
@@ -29,7 +36,9 @@ python -m wqb_cli auth status
 }
 ```
 
-## Endpoint CLI 文档索引
+## 2026-05-18 历史请求样例
+
+以下索引保留当时的调用和返回记录。当前接口以 `wqb find`、[注册表](api_inventory.md) 和命令帮助为准。
 
 - `/achievements` -> `cli_docs/achievements/usage.md`
 - `/achievements/{achievement_id}/icon` -> `cli_docs/achievements/achievement_id/icon/usage.md`

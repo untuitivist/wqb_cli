@@ -1,0 +1,45 @@
+{
+  "path": "/competitions/{competition_id}/submissions",
+  "url_template": "https://api.worldquantbrain.com/competitions/{competition_id}/submissions",
+  "methods": [
+    "GET",
+    "POST"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Read submissions or upload a non-SPC competition file.",
+  "safe_probe": true,
+  "params": {
+    "limit": "Page size",
+    "offset": "Result offset"
+  },
+  "request_body": {
+    "POST": {
+      "content_type": "multipart/form-data",
+      "submission": "JSON string with description",
+      "file": "Binary file"
+    }
+  },
+  "notes": [
+    "Use a native command from wqb find /competitions/{competition_id}/submissions. Write operations were not executed."
+  ],
+  "live_probe": {
+    "path": "/competitions/{competition_id}/submissions",
+    "method": "OPTIONS",
+    "status_code": 405,
+    "advertised_methods": [
+      "GET",
+      "POST",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
+    "verification": "ADVERTISED_ONLY",
+    "mutating_methods_executed": false
+  },
+  "read_status": {
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
+    "status_code": 403
+  }
+}

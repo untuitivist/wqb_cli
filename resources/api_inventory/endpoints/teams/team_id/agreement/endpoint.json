@@ -1,0 +1,17 @@
+{
+  "path": "/teams/{team_id}/agreement",
+  "url_template": "https://api.worldquantbrain.com/teams/{team_id}/agreement",
+  "methods": [
+    "GET"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Read the team agreement",
+  "safe_probe": true,
+  "params": {},
+  "request_body": null,
+  "notes": [
+    "Use a native command from wqb find /teams/{team_id}/agreement. Write operations were not executed."
+  ]
+}

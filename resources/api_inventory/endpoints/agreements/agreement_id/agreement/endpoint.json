@@ -1,0 +1,27 @@
+{
+  "path": "/agreements/{agreement_id}/agreement",
+  "url_template": "https://api.worldquantbrain.com/agreements/{agreement_id}/agreement",
+  "methods": [
+    "GET"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Read an agreement by ID",
+  "safe_probe": true,
+  "params": {},
+  "request_body": null,
+  "notes": [
+    "Use a native command from wqb find /agreements/{agreement_id}/agreement. Write operations were not executed."
+  ],
+  "read_examples": [
+    {
+      "path": "/agreements/privacy-policy/agreement",
+      "status_code": 200
+    },
+    {
+      "path": "/agreements/referral-agreement/agreement",
+      "status_code": 200
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # /users/self/alphas/{alpha_id}/before-and-after-performance
 
+Use `wqb alpha compare ALPHA_ID` with an unsubmitted Alpha. An already submitted Alpha returned HTTP 400 in the 2027-01-01 account check.
+
 ## API refresh 2026-09-22
 
 Before-and-after performance for an Alpha in the current user's collection.

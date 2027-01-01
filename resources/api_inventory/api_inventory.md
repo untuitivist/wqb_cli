@@ -1,6 +1,8 @@
 # API inventory
 
-Updated 2026-09-21T16:08:26.074426+00:00. 127 registered paths.
+Use `wqb find <task>` or `wqb find GET /path` for native commands. `wqb api stats` reports the installed inventory.
+
+Updated 2027-01-01. 151 registered paths. See the [native command index](reports/BUSINESS_CLI_COVERAGE.md) and [verification scope](reports/api_refresh_20270101.md).
 
 Method lists include server-advertised operations; inspect live_probe for actual verification. Private option choices are excluded.
 
@@ -11,6 +13,9 @@ Method lists include server-advertised operations; inspect live_probe for actual
 | `/agreements` | GET, HEAD, OPTIONS, POST | 200 |
 | `/agreements/privacy-policy` | DELETE, GET, HEAD, OPTIONS, PATCH, PUT | 200 |
 | `/agreements/referral-agreement` | DELETE, GET, HEAD, OPTIONS, PATCH, PUT | 200 |
+| `/agreements/{agreement_id}/accept` | POST | - |
+| `/agreements/{agreement_id}/agreement` | GET | - |
+| `/agreements/{agreement_id}/reject` | POST | - |
 | `/alphas` | GET, OPTIONS, PATCH, POST, PUT | 200 |
 | `/alphas/distribution` | GET, HEAD, OPTIONS, PATCH, PUT | 200 |
 | `/alphas/lists` | GET, HEAD, OPTIONS, PATCH, PUT | 200 |
@@ -32,6 +37,7 @@ Method lists include server-advertised operations; inspect live_probe for actual
 | `/alphas/{alpha_id}/recordsets/yearly-stats` | GET, HEAD | 405 |
 | `/alphas/{alpha_id}/recordsets/{record_set_name}` | GET, HEAD | 405 |
 | `/alphas/{alpha_id}/submit` | GET, HEAD, OPTIONS, PATCH, POST, PUT | 200 |
+| `/alphas/{alpha_id}/tutorial` | GET | - |
 | `/authentication` | DELETE, GET, HEAD, OPTIONS, POST | 200 |
 | `/authentication/brainlabs` | GET, HEAD, OPTIONS, POST | 200 |
 | `/authentication/persona` | GET, HEAD, OPTIONS, POST | 200 |
@@ -44,8 +50,14 @@ Method lists include server-advertised operations; inspect live_probe for actual
 | `/competitions/spc/submissions` | GET, HEAD, OPTIONS, POST | 200 |
 | `/competitions/spc/submissions/{submission_id}` | GET, PATCH, PUT | SKIPPED_NO_OBSERVED_ID |
 | `/competitions/{competition_id}` | GET | SKIPPED_NO_OBSERVED_ID |
+| `/competitions/{competition_id}/accept` | POST | - |
 | `/competitions/{competition_id}/agreement` | GET, POST | SKIPPED_NO_OBSERVED_ID |
+| `/competitions/{competition_id}/alphas/{alpha_id}/before-and-after-performance` | GET | - |
+| `/competitions/{competition_id}/banner` | GET, HEAD | - |
 | `/competitions/{competition_id}/boards/{board_type}` | GET | SKIPPED_NO_OBSERVED_ID |
+| `/competitions/{competition_id}/icon` | GET, HEAD | - |
+| `/competitions/{competition_id}/reject` | POST | - |
+| `/competitions/{competition_id}/submissions` | GET, POST | 405 |
 | `/configuration` | GET, HEAD, OPTIONS | 200 |
 | `/consultant` | GET | 404 |
 | `/consultant-datasets` | GET | 404 |
@@ -56,6 +68,7 @@ Method lists include server-advertised operations; inspect live_probe for actual
 | `/consultant-program` | GET | 404 |
 | `/consultant-program/{language}` | GET | 404 |
 | `/consultant/boards` | GET | 404 |
+| `/consultant/boards/genius` | GET, HEAD, OPTIONS | 200 |
 | `/consultant/boards/leader` | GET, HEAD, OPTIONS | 200 |
 | `/consultant/boards/spc` | GET, HEAD, OPTIONS | 200 |
 | `/consultant/boards/{board_type}` | GET, HEAD, OPTIONS | 200 |
@@ -74,17 +87,28 @@ Method lists include server-advertised operations; inspect live_probe for actual
 | `/messages` | GET | 404 |
 | `/messages/announcements` | GET, HEAD, OPTIONS, PATCH, PUT | 200 |
 | `/messages/notifications` | GET, HEAD, OPTIONS, PATCH, PUT | 200 |
+| `/messages/{message_id}` | GET, HEAD, OPTIONS, PATCH, PUT | - |
 | `/operators` | GET, HEAD, OPTIONS | 200 |
+| `/proto-user` | POST | - |
 | `/search` | GET, HEAD, OPTIONS | 200 |
 | `/simulations` | GET, OPTIONS, POST | 200 |
 | `/simulations/super-selection` | GET, HEAD, OPTIONS, POST | 200 |
-| `/simulations/{simulation_id}` | GET | SKIPPED_NO_OBSERVED_ID |
+| `/simulations/{simulation_id}` | GET, DELETE | SKIPPED_NO_OBSERVED_ID |
 | `/suggest/examples` | GET, HEAD, OPTIONS, POST | 200 |
 | `/suggest/expression` | GET, POST | 404 |
 | `/suggest/fastexpr` | GET, POST | 404 |
 | `/suggest/fields` | GET, HEAD, OPTIONS, POST | 200 |
 | `/tags` | GET, HEAD, OPTIONS, POST | 200 |
+| `/tags/{tag_id}` | DELETE, GET, PATCH | - |
+| `/tags/{tag_id}/correlations/inner` | GET | - |
+| `/tags/{tag_id}/correlations/self` | GET | - |
 | `/teams` | GET, OPTIONS, POST | 200 |
+| `/teams/{team_id}` | GET, HEAD, OPTIONS, PATCH, PUT | 200 |
+| `/teams/{team_id}/accept` | POST | - |
+| `/teams/{team_id}/agreement` | GET | - |
+| `/teams/{team_id}/alphas/{alpha_id}/before-and-after-performance` | GET | - |
+| `/teams/{team_id}/reject` | POST | - |
+| `/teams/{team_id}/terminate` | POST | - |
 | `/tutorial-pages` | GET, HEAD, OPTIONS | 200 |
 | `/tutorial-pages/{page_id}` | GET, HEAD, OPTIONS | 200 |
 | `/tutorial/{tutorial_slug}` | GET, HEAD, OPTIONS | 200 |
@@ -115,6 +139,7 @@ Method lists include server-advertised operations; inspect live_probe for actual
 | `/users/self/streak` | GET, HEAD | 405 |
 | `/users/self/tags` | GET, HEAD, OPTIONS | 200 |
 | `/users/self/teams` | GET, HEAD | 405 |
+| `/users/self/themes` | GET, HEAD | 405 |
 | `/users/self/tutorial/steps` | GET, HEAD, OPTIONS | 200 |
 | `/users/self/tutorial/summary` | GET, HEAD, OPTIONS, PATCH, POST | 200 |
 | `/users/{user_id}` | DELETE, GET, HEAD, OPTIONS, PATCH, PUT | 200 |
@@ -131,5 +156,6 @@ Method lists include server-advertised operations; inspect live_probe for actual
 | `/users/{user_id}/osmosis/summary` | GET, HEAD | 405 |
 | `/users/{user_id}/profile` | GET, HEAD, OPTIONS | 200 |
 | `/users/{user_id}/researcher` | GET, HEAD | 405 |
+| `/users/{user_id}/resume` | GET | - |
 | `/users/{user_id}/settings/simulation` | GET, HEAD, OPTIONS, POST | 200 |
 | `/video-courses` | GET, HEAD, OPTIONS | 200 |

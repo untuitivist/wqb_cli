@@ -1,5 +1,14 @@
 # WQB CLI Command Documentation
 
+Run the native command directly when you know it. Otherwise use `wqb find <task or path>` offline. Check the matched command's `--help` for additional filters, pagination or `--param`. Reserve generic API calls and direct HTTP for a confirmed gap and record what is missing. `alpha get`, `community get` and `sqlitecom get` are native commands.
+
+```text
+wqb find 组合收益 --limit 1
+wqb --help "production correlation"
+wqb find --settings-region
+wqb find "GET /users/self/themes"
+```
+
 Use `wqb docs list` to see the guides included in the installed package. `wqb docs show sqlitesimu` reads a guide and `wqb docs show simulations/create/examples/input_json.md` reads an example.
 
 Paths beginning with `resources/` are relative to the repository root. To use the same input file from an installed wheel, drop `resources/docs/commands/` from the path and copy the example to your working directory.
@@ -30,10 +39,12 @@ wqb simu create --input close.json --dry-run
 - `agent` (plans, checkpoints, model routes and evidence)
 - `alpha/os-sync` (local ACTIVE Alpha sync and quarterly field usage)
 - `alpha/get`
+- `alpha/compare` (personal, team and competition portfolios)
 - `alpha/check`
 - `alpha/recordsets`
 - `alpha/submit`
 - `community` (online topics, posts, comments, search and API calls)
+- `competition` (Genius, SPC, competition uploads and teams)
 - `help-center` (official online articles, search, categories, sections and read-only API calls)
 - `sqlitecom` (incremental sync, local search, imports and read-only SQL)
 - `config`
@@ -43,6 +54,7 @@ wqb simu create --input close.json --dry-run
 - `scope`
 - `simulations/create`
 - `simulations/get`
+- `simulations/super-selection` (preview the Alpha pool)
 - `simulations/options`
 - `sqlitesimu`
 - `search/query`

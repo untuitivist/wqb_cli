@@ -9,10 +9,13 @@
   "source": [
     "platform_frontend"
   ],
-  "description": "Global search. / Discovered from platform frontend bundle.",
+  "description": "Search BRAIN by content type and keyword.",
   "safe_probe": true,
   "params": {
-    "query": "search text"
+    "query": "search text",
+    "limit": "Page size",
+    "offset": "Result offset",
+    "type": "Return one section, e.g. message, tutorialpage or reference"
   },
   "request_body": null,
   "notes": [],

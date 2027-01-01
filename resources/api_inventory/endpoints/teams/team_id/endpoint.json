@@ -1,0 +1,90 @@
+{
+  "path": "/teams/{team_id}",
+  "url_template": "https://api.worldquantbrain.com/teams/{team_id}",
+  "methods": [
+    "GET",
+    "HEAD",
+    "OPTIONS",
+    "PATCH",
+    "PUT"
+  ],
+  "source": [
+    "https://platform.worldquantbrain.com/static/js/index.f25a58c3.js"
+  ],
+  "description": "Read team details, inspect settings or update the team.",
+  "safe_probe": true,
+  "params": {},
+  "request_body": {
+    "PATCH": "JSON object with changed team fields",
+    "PUT": "Team JSON object"
+  },
+  "notes": [
+    "Use a native command from wqb find /teams/{team_id}. Write operations were not executed."
+  ],
+  "options_schema": {
+    "GET": {
+      "id": {
+        "type": "string",
+        "required": false,
+        "readOnly": true
+      },
+      "type": {
+        "type": "choice",
+        "required": true,
+        "readOnly": false
+      },
+      "name": {
+        "type": "string",
+        "required": true,
+        "readOnly": false,
+        "maxLength": 200
+      },
+      "status": {
+        "type": "choice",
+        "required": false,
+        "readOnly": true
+      },
+      "dateCreated": {
+        "type": "datetime",
+        "required": false,
+        "readOnly": true
+      },
+      "dateTerminated": {
+        "type": "datetime",
+        "required": false,
+        "readOnly": true
+      },
+      "members": {
+        "type": "field",
+        "required": true,
+        "readOnly": true,
+        "maxLength": 20
+      },
+      "creator": {
+        "type": "string",
+        "required": false,
+        "readOnly": true
+      },
+      "terminator": {
+        "type": "string",
+        "required": false,
+        "readOnly": true
+      }
+    }
+  },
+  "live_probe": {
+    "path": "/teams/{team_id}",
+    "method": "OPTIONS",
+    "status_code": 200,
+    "advertised_methods": [
+      "GET",
+      "PUT",
+      "PATCH",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "observed_at": "2027-01-01T05:35:41.541686+00:00",
+    "verification": "OPTIONS_METADATA",
+    "mutating_methods_executed": false
+  }
+}

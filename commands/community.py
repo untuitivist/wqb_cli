@@ -35,6 +35,8 @@ def add_community_parser(subparsers: argparse._SubParsersAction) -> None:
         "topics": ("GET", "/api/v2/community/topics.json", (), "List accessible forum sections"),
         "topic": ("GET", "/api/v2/community/topics/{topic_id}.json", ("topic_id",), "Read a forum section"),
         "get": ("GET", "/api/v2/community/posts/{post_id}.json", ("post_id",), "Read a post and its HTML"),
+        "me": ("GET", "/api/v2/users/me.json", (), "Read your forum identity"),
+        "comment": ("GET", "/api/v2/community/posts/{post_id}/comments/{comment_id}.json", ("post_id", "comment_id"), "Read one comment"),
         "comments": ("GET", "/api/v2/community/posts/{post_id}/comments.json", ("post_id",), "Read a page of comments"),
         "search": ("GET", "/api/v2/help_center/community_posts/search.json", ("query",), "Search online posts; offline search is sqlitecom search"),
         "user-posts": ("GET", "/api/v2/community/users/{user_id}/posts.json", ("user_id",), "List a user's posts; me is supported"),
@@ -51,7 +53,7 @@ def add_community_parser(subparsers: argparse._SubParsersAction) -> None:
         command.set_defaults(community_method=method, community_path=path)
         for variable in variables:
             command.add_argument(variable)
-        if method == "GET":
+        if method == "GET" and name not in {"me", "comment"}:
             command.add_argument("--page", type=int, default=1)
             command.add_argument("--limit", type=int, default=25, help="Results per page; next-page links are preserved")
         if name in {"list", "search", "user-posts"}:
@@ -77,12 +79,13 @@ def add_community_parser(subparsers: argparse._SubParsersAction) -> None:
     image.add_argument("file", help="PNG, JPEG, GIF or WebP image, at most 2 MB")
     image.add_argument("--brand-id", help="Verified forum brand ID; avoids the HTML brand lookup")
     _request_options(image)
-    api = community_sub.add_parser("api", help="Inspect the forum API inventory or issue a raw request")
+    api = community_sub.add_parser("api", help="Inspect forum endpoints after checking wqb find <task>")
     api_sub = api.add_subparsers(dest="community_api_command", required=True)
     for name in ("stats", "list", "show", "params", "call"):
         command = api_sub.add_parser(name)
         if name in {"show", "params", "call"}:
             if name == "call":
+                command.description = "Use wqb find METHOD /path first. Prefer the matching community command."
                 command.add_argument("method")
             command.add_argument("path")
         if name == "call":
@@ -155,7 +158,7 @@ def handle_community(args: argparse.Namespace) -> int:
         method, path = args.community_method, args.community_path
         for name in registry.get(path).variables:
             variables[name] = getattr(args, name)
-        if method == "GET":
+        if method == "GET" and hasattr(args, "limit"):
             if not 1 <= args.limit <= 100 or args.page < 1:
                 raise ValueError("limit must be 1..100 and page must be positive")
             params.update({"per_page": args.limit, "page": args.page, "include": "users,topics"})

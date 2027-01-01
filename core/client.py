@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import requests
@@ -87,6 +89,7 @@ class PreparedRequest:
     executable: bool
     reason: str | None = None
     success_statuses: tuple[int, ...] = ()
+    upload_file: str | None = None
 
 
 class WqbClient:
@@ -128,6 +131,7 @@ class WqbClient:
         params: dict[str, Any] | None = None,
         json_body: Any = None,
         auth: tuple[str, str] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> PreparedRequest:
         method = method.upper()
         if endpoint.path == "/simulations" and method == "POST":
@@ -155,7 +159,7 @@ class WqbClient:
             url=self.registry.base_url + resolved,
             params=params or {},
             json_body=json_body,
-            headers={},
+            headers=headers or {},
             auth=auth,
             mutating=mutating,
             executable=executable,
@@ -188,6 +192,7 @@ class WqbClient:
         wait_retry_after: bool = False,
         max_wait_seconds: float | None = None,
         auto_auth: bool | None = None,
+        save_as: str | None = None,
     ) -> dict[str, Any]:
         if not prepared.executable:
             return {
@@ -242,7 +247,25 @@ class WqbClient:
         elapsed_ms = int((time.time() - started) * 1000)
         content_type = response.headers.get("Content-Type", "")
         body: Any
-        if "application/json" in content_type:
+        media_type = content_type.partition(";")[0].lower().strip()
+        downloaded = False
+        if (save_as and response.status_code == 200 and response.content
+                and (media_type.startswith("image/") or media_type in {
+                    "application/pdf", "application/octet-stream", "application/msword",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                })):
+            target = Path(save_as)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            stream = target.open("xb")
+            try:
+                with stream:
+                    stream.write(response.content)
+            except BaseException:
+                target.unlink(missing_ok=True)
+                raise
+            downloaded = True
+            body = {"file": str(target), "size": len(response.content)}
+        elif "json" in media_type:
             try:
                 body = response.json()
             except ValueError:
@@ -279,13 +302,15 @@ class WqbClient:
             }
         return {
             "ok": self._response_succeeded(prepared, response)
-            and not authentication_exhausted,
+            and not authentication_exhausted
+            and (not save_as or downloaded),
             "endpoint": prepared.endpoint,
             "request": {
                 "method": prepared.method,
                 "url": prepared.url,
                 "params": prepared.params,
                 "mutating": prepared.mutating,
+                **({"accept_sent": prepared.headers["Accept"]} if "Accept" in prepared.headers else {}),
             },
             "response": response_payload,
         }
@@ -340,9 +365,17 @@ class WqbClient:
                 }
         if prepared.endpoint == "/authentication" and prepared.method == "POST":
             clear_worldquantbrain_cookies(self.session)
+        if prepared.upload_file:
+            with Path(prepared.upload_file).open("rb") as stream:
+                return self.session.request(
+                    prepared.method, prepared.url, params=prepared.params, headers=prepared.headers,
+                    data={"submission": json.dumps(json_body)}, files={"file": stream},
+                    timeout=60, allow_redirects=False,
+                )
         return self.session.request(
             prepared.method,
             prepared.url,
+            headers=prepared.headers,
             params=prepared.params,
             json=json_body,
             auth=auth,

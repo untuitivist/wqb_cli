@@ -3,10 +3,10 @@
 Command
 
 ```powershell
-wqb api call GET /search --input "resources/docs/commands/search/query/fixtures/search_input.json" --output search_api_output.json
+wqb search "margin turnover alpha" --output search_api_output.json
 ```
 
-Input file
+Reference parameters
 
 ```text
 resources/docs/commands/search/query/fixtures/search_input.json

@@ -1,4 +1,6 @@
-# WorldQuant BRAIN API Documentation
+# WorldQuant BRAIN API Documentation (July 2026 snapshot)
+
+For current commands, use `wqb find <task or path>` and the [installed path inventory](api_inventory.md). The tables below record the original run.
 
 - Base URL: `https://api.worldquantbrain.com`
 - Generated at: `2026-07-16T08:57:52+00:00`
